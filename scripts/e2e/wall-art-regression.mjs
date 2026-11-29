@@ -33,6 +33,20 @@ export async function verifyWallArtwork(page){
     await canvas.screenshot({path:path.join("test-results/mobile","corner-room-two-walls.png")});
     // Clicking an active sample tab must not reload or reset the selected artwork.
     await page.getByRole("button",{name:"Sample room",exact:true}).click();assert.equal(await canvas.evaluate(c=>c.toDataURL()),design);
+    // Repeated all-wall artwork selection keeps only one target group and applies pixels.
+    await page.getByRole("button",{name:"All walls",exact:true}).click();
+    await page.getByRole("button",{name:"Paint + design",exact:true}).click();
+    assert.equal(await page.getByRole("button",{name:"Sofa wall",exact:true}).count(),1);
+    await page.getByRole("button",{name:"Modern",exact:true}).click();
+    const modern=page.getByRole("button",{name:"Ink atelier · sweeping pigment",exact:true});
+    await modern.scrollIntoViewIfNeeded();
+    const beforeModern=await canvas.evaluate(c=>c.toDataURL());
+    const position=await modern.evaluate(el=>el.getBoundingClientRect().top);
+    await modern.click();
+    await page.waitForFunction(old=>document.querySelector(".paint-canvas-frame canvas")?.toDataURL()!==old,beforeModern);
+    assert.equal(await modern.getAttribute("aria-pressed"),"true");
+    assert.equal(await page.getByRole("button",{name:"Sofa wall",exact:true}).getAttribute("aria-pressed"),"true");
+    assert.ok(Math.abs(await modern.evaluate(el=>el.getBoundingClientRect().top)-position)<=12,"selected design stays in the viewport");
     // Daylight sample requires confirmed manual marking before enabling paint.
     await page.getByRole("combobox",{name:"Room sample",exact:true}).selectOption("daylight");
     await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame[aria-busy=false] canvas")?.getAttribute("data-room-sample")==="daylight");
@@ -62,12 +76,11 @@ export async function verifyWallArtwork(page){
     await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame[aria-busy=false] canvas")?.getAttribute("data-room-sample")==="feature");
     await page.getByRole("button",{name:"Paint + design",exact:true}).click();
     assert.equal(await page.getByRole("button",{name:/Image-based premium finishes/i}).count(),0,"no duplicate image-only collection");
-    for(const [group,name] of [["Signature","Metallic floral frames"],["Nature","Tropical leaf fresco"],["Modern","Sculpted arch and ribbons"],["Geometry","Metallic architectural geometry"]]){
+    for(const [group,name] of [["Signature","Metallic floral frames"],["Nature","Tropical leaf fresco"],["Modern","Ink atelier · sweeping pigment"],["Geometry","Metallic architectural geometry"]]){
      await page.getByRole("button",{name:group,exact:true}).click();
      const card=page.getByRole("button",{name,exact:true});await card.click();
-     await card.locator(".paint-texture-swatch").waitFor({state:"visible"});
-     await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame canvas")?.getAttribute("data-wall-texture")==="ready");
-     assert.equal(await page.getByText("How to paint this design",{exact:true}).count(),1);
+     if(group==="Modern"){await card.locator("svg").waitFor({state:"visible"});assert.equal(await canvas.getAttribute("data-wall-texture"),"none");}
+     else{await card.locator(".paint-texture-swatch").waitFor({state:"visible"});await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame canvas")?.getAttribute("data-wall-texture")==="ready");assert.equal(await page.getByText("How to paint this design",{exact:true}).count(),1);}
     }
     await page.getByRole("button",{name:"Signature",exact:true}).click();
     await page.getByRole("button",{name:"3D effects",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".wall-pattern-options .paint-texture-swatch").length===8);await page.getByRole("button",{name:"Signature",exact:true}).click();
