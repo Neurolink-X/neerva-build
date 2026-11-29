@@ -66,6 +66,21 @@ const newPaintedArt={
  steppedFrames:{name:"Stepped feature frames",motifs:repeat(4,i=>({...box(.06+i*.045,.1+i*.07,.88-i*.09,.8-i*.14),alpha:.25+i*.18,weight:1.4}))}
 } satisfies Record<string,{name:string;motifs:Motif[]}>;
 
+// Original paintable compositions. No external image payload or shared placeholder.
+const atelierCurve=(fn:(x:number)=>number):Point[]=>Array.from({length:65},(_,i)=>[i/64,Math.max(0,Math.min(1,fn(i/64)))]);
+const atelierFill=(points:Point[],tone:number,alpha=.95,finish:Motif["finish"]="matte"):Motif=>({points,filled:true,tone,alpha,finish});
+const atelierLine=(points:Point[],tone=.4,weight=1.1):Motif=>({points,tone,weight,alpha:.9});
+const modernAtelier={
+ atelierInk:{name:"Ink atelier · sweeping pigment",motifs:[atelierFill([[0,1],...atelierCurve(x=>.76-.48*Math.sin(x*2.7)),[1,1]],-.4),atelierFill([[0,1],...atelierCurve(x=>.95-.38*Math.sin(x*2.2)),[1,1]],.18,.85),...repeat(7,i=>atelierLine(atelierCurve(x=>.77+i*.021-.48*Math.sin(x*2.7)),.2+i*.06,.55)),...grain(52,71)]},
+ atelierContour:{name:"Topographic gallery · fine contours",motifs:[...repeat(15,i=>atelierLine(atelierCurve(x=>.05+i*.06+.075*Math.sin(x*7+i*.28)+.025*Math.cos(x*15+i*.3)),i%4===0?.6:-.23,i%4===0?1.35:.65)),atelierFill([[0,0],[.22,0],[0,.19]],-.26,.8)]},
+ atelierFold:{name:"Origami atelier · sculpted planes",motifs:[atelierFill([[0,0],[.62,0],[.30,.46],[0,.82]],-.32,.9,"bevel"),atelierFill([[.62,0],[1,0],[1,.35],[.30,.46]],.42,.9,"bevel"),atelierFill([[0,.82],[.30,.46],[.78,.91],[.64,1],[0,1]],.10,.9,"bevel"),atelierFill([[.30,.46],[1,.35],[1,1],[.78,.91]],-.45,.9,"bevel"),atelierLine([[0,.82],[.30,.46],[.62,0]],.7,1.4),atelierLine([[.30,.46],[.78,.91],[1,.96]],.55,1)]},
+ atelierDrape:{name:"Silk atelier · flowing drapery",motifs:[...repeat(9,i=>{const x=i*.125;const points=Array.from({length:41},(_,j):Point=>{const y=j/40;return [Math.min(1,Math.max(0,x+.07*Math.sin(y*5+i*.5))),y]});return atelierFill([...points,...points.slice().reverse().map(([u,v]):Point=>[Math.min(1,u+.052),v])],i%2?.32:-.25,.72,"bevel")}),...grain(32,42)]},
+ atelierInlay:{name:"Brass inlay · asymmetrical gallery",motifs:[atelierFill([[.04,.09],[.42,.09],[.42,.91],[.04,.91]],-.26,.94,"bevel"),atelierFill([[.46,.09],[.95,.09],[.95,.46],[.46,.46]],.32,.88,"bevel"),atelierFill([[.46,.50],[.95,.50],[.95,.91],[.46,.91]],-.16,.9,"bevel"),...repeat(3,i=>atelierLine([[.065+i*.035,.12],[.065+i*.035,.88]],.7,1.45)),atelierLine([[.48,.44],[.93,.13]],.65,1.7),atelierLine([[.48,.53],[.93,.88]],.62,1.5)]},
+ atelierBrush:{name:"Abstract atelier · broad brushwork",motifs:[...repeat(18,i=>{const x=.05+(i%6)*.15,y=.10+Math.floor(i/6)*.27;return atelierFill([[x,y+.10],[x+.06,y],[x+.19,y+.03],[x+.12,y+.19],[x+.015,y+.22]],(i%5-2)*.19,.58+(i%3)*.12)}),...grain(70,112)]},
+ atelierRibbon:{name:"Ribbon sculpture · layered accents",motifs:[...repeat(6,i=>{const curve=atelierCurve(x=>.15+i*.13+.095*Math.sin(x*7+i*.62));return atelierFill([...curve,...curve.slice().reverse().map(([x,y]):Point=>[x,Math.min(1,y+.045)])],i%2?.5:-.33,.94,"metal")}),...repeat(6,i=>atelierLine(atelierCurve(x=>.15+i*.13+.095*Math.sin(x*7+i*.62)),.65,.85))]},
+ atelierWeave:{name:"Textile atelier · artisan woven bands",motifs:[...repeat(10,i=>atelierFill([[i*.1,0],[i*.1+.045,0],[i*.1+.045,1],[i*.1,1]],i%2?.22:-.28,.9)),...repeat(8,i=>atelierFill([[0,i*.125+.02],[1,i*.125+.02],[1,i*.125+.075],[0,i*.125+.075]],i%2?-.32:.33,.67)),...repeat(10,i=>atelierLine([[i*.1+.048,0],[i*.1+.048,1]],.6,.6))]}
+} satisfies Record<string,{name:string;motifs:Motif[]}>;
+
 export const finishes = {
  plain: {name:"Plain paint", motifs:[] as Motif[]},
  bands: {name:"Pinstripes", motifs:repeat(12,i=>({...line([(i+.5)/12,0],[(i+.5)/12,1]),alpha:i%3===0?.62:.23,weight:i%3===0?1.3:.55}))},
@@ -102,7 +117,7 @@ export const finishes = {
  reception:{name:"Reception feature wall",motifs:[{...box(.08,.10,.84,.80),alpha:.55,weight:1.6},...repeat(8,i=>({...line([.10+i*.033,.12],[.10+i*.033,.88]),alpha:.35,weight:1.4})),...repeat(8,i=>({...line([.66+i*.033,.12],[.66+i*.033,.88]),alpha:.35,weight:1.4}))]}
  ,herringbone:{name:"Chevron herringbone",motifs:repeat(6,i=>({...line([0,i/6],[.25,(i+.5)/6],[.5,i/6],[.75,(i+.5)/6],[1,i/6]),alpha:.68,weight:1.5}))},artDecoSunburst:{name:"Art deco sunburst",motifs:repeat(15,i=>({...line([.5,.8],[.5+.46*Math.cos(Math.PI+i*Math.PI/14),.8+.64*Math.sin(Math.PI+i*Math.PI/14)]),alpha:.55,weight:1.3}))},
   steppedColourBlock:{name:"Stepped colour block",motifs:[{filled:true,alpha:.74,points:[[0,1],[0,.45],[.32,.45],[.32,.62],[.65,.62],[.65,.8],[1,.8],[1,1]] as Point[]}]},
-  softConcrete:{name:"Fine concrete patina",motifs:[...grain(64,43),...repeat(14,i=>wave(.04+i*.07,.018,i*.91,.10,3))]},...decorativeArt,...newPaintedArt,...premiumArt,...exteriorArt
+  softConcrete:{name:"Fine concrete patina",motifs:[...grain(64,43),...repeat(14,i=>wave(.04+i*.07,.018,i*.91,.10,3))]},...decorativeArt,...newPaintedArt,...premiumArt,...modernAtelier,...exteriorArt
 } satisfies Record<string,{name:string;motifs:Motif[]}>;
 export type Pattern = keyof typeof finishes;
 for(const [key,name] of Object.entries(premiumRasterNames))finishes[key as Pattern].name=name;
@@ -116,7 +131,7 @@ export const patternGroups={
  Murals:["flyingBirds","gardenTree","riverSunset","meadowBloom","lotusPond","desertDunes","oceanCliffs","citySilhouette"],
  Nature:["floralScroll","bamboo","botanical","forest","mountain","waterflow","fernStencil","blossomBranch"],
  Classic:["diamonds","inset","heritage","decoFan","artDecoSunburst","royalRosette","jaliMedallion","ogee"],
- Modern:["arch","split","asymmetric","mural","scallop","steppedColourBlock","modernRibbons","offsetCircles"],
+ Modern:["atelierInk","atelierContour","atelierFold","atelierDrape","atelierInlay","atelierBrush","atelierRibbon","atelierWeave"],
  Geometry:["facets","herringbone","grid","diagonal","panels","bands","hexGrid","angularWeave"],
  Printed:["silkBotanical","imperialVine","indigoMedallion","magnoliaRepeat","decoInlay","moroccanFiligree","palaceFloral","japaneseKamon"],
  "3D effects":["sculptFlute","sculptWave","sculptDiamond","sculptFold","sculptReed","sculptRibbon","sculptStone","sculptPrism"],
