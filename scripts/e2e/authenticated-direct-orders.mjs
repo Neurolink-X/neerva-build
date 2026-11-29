@@ -68,7 +68,7 @@ assert.equal(created.data.paymentTaken,false);
 assert.equal((await call(customer,route,"PATCH",{orderId:order.id,expectedStatus:"received",status:"delivered"})).status,400);
 assert.equal((await call(admin,adminRoute,"PATCH",{orderId:order.id,expectedStatus:"preparing",status:"out_for_delivery"})).status,409,"A stale expected state may not advance the order");
 const repeat=await call(customer,route,"POST",payload);
-assert.equal(repeat.status,200);assert.equal(repeat.data.duplicate,true);assert.equal(repeat.data.order.id,order.id);
+assert.equal(repeat.status,200);assert.equal(repeat.data.duplicate,true);assert.equal(repeat.data.order.id,order.id);assert.equal(repeat.data.paymentTaken,false);assert.ok(repeat.data.message.includes("pending supplier verification"));
 assert.equal((await call(customer,route,"POST",{...payload,notes:"Changed payload"})).status,409);
 const hidden=await call(other,route);assert.equal(hidden.status,200);assert.ok(!hidden.data.orders.some(o=>o.id===order.id));
 assert.ok((await call(other,route,"PATCH",{orderId:order.id,expectedStatus:"received",status:"cancelled"})).status>=400);
@@ -77,6 +77,7 @@ async function transition(actor,path,expectedStatus,status,extra={}){
  const r=await call(actor,path,"PATCH",{orderId:order.id,expectedStatus,status,...extra});
  assert.equal(r.status,200,expectedStatus+" -> "+status);
  assert.equal(r.data.order.status,status);
+ assert.equal(typeof r.data.message,"string");assert.ok(r.data.message.length>10,status+" must return a customer-readable status");
 }
 await transition(admin,adminRoute,"received","sourcing");
 await transition(admin,adminRoute,"sourcing","price_ready",{breakdown:{materialPaise:30000,taxPaise:5400,freightPaise:1000,unloadingPaise:0},terms:"Disposable staging fixture, no actual delivery"});
@@ -85,7 +86,7 @@ await transition(admin,adminRoute,"confirmed","preparing");
 await transition(admin,adminRoute,"preparing","out_for_delivery");
 await transition(customer,route,"out_for_delivery","delivered");
 const history=await call(customer,route);const saved=history.data.orders.find(o=>o.id===order.id);
-assert.equal(saved.status,"delivered");assert.ok(saved.direct_order_events?.some(e=>e.status==="delivered"));
+assert.equal(saved.status,"delivered");for(const status of ["received","sourcing","price_ready","confirmed","preparing","out_for_delivery","delivered"])assert.ok(saved.direct_order_events?.some(e=>e.status===status),"Missing persisted order event: "+status);
 const cancel=await call(customer,route,"POST",{...payload,idempotencyKey:randomUUID()});
 assert.equal(cancel.status,201);
 const cancelled=await call(customer,route,"PATCH",{orderId:cancel.data.order.id,expectedStatus:"received",status:"cancelled"});
