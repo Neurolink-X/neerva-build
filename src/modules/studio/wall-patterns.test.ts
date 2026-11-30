@@ -14,7 +14,7 @@ test("curated wall library exposes exactly 72 designs and preserves retired IDs"
  assert.ok(Object.values(patternGroups).every(g=>g.length===8));
  assert.equal(patternGroups.Murals.length,8);assert.ok(patternGroups.Murals.every(k=>finishes[k].motifs.length>=3));
  assert.equal(patternGroups.Geometry.length,8);assert.ok(keys.includes("herringbone"));assert.ok(keys.includes("facets"));
- assert.ok(keys.includes("waterflow"));assert.ok(keys.includes("sunDisc"));assert.ok(keys.includes("floralScroll"));assert.ok(keys.includes("bamboo"));assert.ok(patternKeys.includes("mural"),"existing bottom mural remains available");
+ assert.ok(keys.includes("waterflow"));assert.ok(keys.includes("signaturePearl"));assert.ok(keys.includes("signatureChampagne"));assert.ok(isRetiredPattern("sunDisc")&&isRetiredPattern("layeredArches"));assert.ok(keys.includes("floralScroll"));assert.ok(keys.includes("bamboo"));assert.ok(patternKeys.includes("mural"),"existing bottom mural remains available");
  assert.equal(new Set(keys.map(k=>JSON.stringify(finishes[k].motifs))).size,keys.length,"each design has distinct actual motifs");
  for(const key of keys)for(const m of artworkMotifs(key) as Motif[]){
   assert.ok(m.points.length>=2&&m.points.every(p=>p.every(Number.isFinite)));
