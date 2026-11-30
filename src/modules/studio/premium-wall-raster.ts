@@ -4,6 +4,7 @@ import type {Pattern} from "./wall-patterns.ts";
 // Original optical material artwork, not a photograph or physical relief.
 export const premiumRasterNames={
  ...architecturalRasterNames,
+ signaturePearl:"Pearl travertine · sculpted stone",signatureChampagne:"Champagne · sculpted metallic inlay",
  atelierInk:"Ink atelier · sweeping pigment",atelierContour:"Topographic gallery · fine contours",atelierFold:"Origami atelier · sculpted planes",atelierDrape:"Silk atelier · flowing drapery",atelierInlay:"Brass inlay · asymmetrical gallery",atelierBrush:"Abstract atelier · broad brushwork",atelierRibbon:"Ribbon sculpture · layered accents",atelierWeave:"Textile atelier · artisan woven bands",
  sunDisc:"Brushed mineral wash",layeredArches:"Layered painted arches",abstractLeaves:"Sculpted silk petals",eclipse:"Metallic floral frames",aurora:"Brushed champagne waves",galleryArc:"Art deco painted fan",celestial:"Celestial plaster relief",
  floralScroll:"Magnolia garden fresco",bamboo:"Bamboo grove in mist",botanical:"Tropical leaf fresco",forest:"Misty woodland panorama",mountain:"Alpine panorama",waterflow:"Waterfall silk mural",fernStencil:"Fern canopy botanical",
@@ -42,6 +43,8 @@ export function premiumRasterShade(key:PremiumRasterPattern,x:number,y:number){
  if(isPracticalPaintArt(key))return practicalPaintShade(key,x,y);
  let v=.5;
  switch(key){
+ case "signaturePearl":{const flow=y+.028*Math.sin(x*11)+.012*Math.sin(x*31+y*7),strata=.12*Math.sin(flow*57)+.07*Math.sin(flow*123)+.04*Math.cos(flow*215);const pores=Math.pow(Math.max(0,Math.sin(x*217+Math.sin(y*141)*2)*Math.sin(y*273+x*13)),10);const u=fract(x*4),d=Math.abs(u-.18),relief=.16*gaussian((d-.075)/.022)-.19*gaussian((d-.098)/.018);v=.66+strata-.20*pores+relief+.035*Math.sin(x*73-y*43);break;}
+ case "signatureChampagne":{const u=fract((x-.035)*5),bevel=.22*gaussian((u-.14)/.025)-.24*gaussian((u-.19)/.032)+.32*gaussian((u-.105)/.018),top=gaussian((y-.08)/.006),bottom=gaussian((y-.92)/.006);const frame=top+bottom;v=.40+.06*Math.cos(y*4+x*2)+bevel+.20*frame+.025*Math.sin(y*270+x*11)+.08*gaussian((u-.105)/.035)*Math.sin(y*8+1);break;}
  case "abstractLeaves":{v=.68;for(let i=0;i<5;i++){const dx=x-.12-i*.19,dy=y-.48-.09*Math.sin(i*2),d=((dx+dy*(i%2?.25:-.25))/.12)**2+(dy/.55)**2;if(d<1)v=.29+.46*Math.sqrt(1-d)+.08*Math.sin(d*28);}break;}
  case "aurora":v=.48+.24*Math.sin(y*17+4*Math.sin(x*4))+.15*ridge(y*9+.5*Math.sin(x*7));break;
  case "floralScroll":v=plant(x,y,0);break;
