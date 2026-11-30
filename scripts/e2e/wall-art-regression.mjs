@@ -207,6 +207,14 @@ export async function verifyColourStudio(page,base){
       await page.getByRole("button",{name:sample.label}).click();
       await page.waitForFunction(id=>{const c=document.querySelector(".nbd-photo canvas");return c?.dataset.sample===id&&c.getBoundingClientRect().height>0&&!!document.querySelector(".paint-preview-actions button")},sample.id);
       await page.getByRole("button",{name:"Full exterior",exact:true}).click();
+      const selector=page.getByRole("combobox",{name:"Select exterior surface"});
+      const areas=await selector.locator("option").evaluateAll(os=>os.map(o=>({id:o.value,label:o.textContent})));
+      assert.ok(areas.length>=3,"every facade keeps its complete surface selector");
+      const targetGroup=page.getByRole("group",{name:"Choose exterior paint area"});
+      assert.ok(await targetGroup.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().height<=210),"compact controls avoid a wall of buttons and overflow");
+      for(const area of areas.filter(a=>a.id!=="all")){await selector.selectOption(area.id);assert.equal(await selector.inputValue(),area.id);assert.equal(await targetGroup.locator("button[aria-pressed=true]").count(),1);assert.ok((await targetGroup.locator("button[aria-pressed=true]").innerText()).includes(area.label));}
+      await page.getByRole("button",{name:"Full exterior",exact:true}).click();
+      assert.equal(await selector.inputValue(),"all");
       await page.getByRole("button",{name:"View original",exact:true}).click();
       assert.ok(await preview.evaluate(c=>{const r=c.getBoundingClientRect(),p=c.parentElement.getBoundingClientRect();return Math.abs(r.width/r.height-c.width/c.height)<.025&&r.left>=p.left-1&&r.right<=p.right+1&&p.right<=innerWidth+1}),"full facade fits without cropping or horizontal overflow");
       const points=[...sample.paint,...sample.protect].map(([x,y])=>[x/sample.w,y/sample.h]);
