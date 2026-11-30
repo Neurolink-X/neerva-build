@@ -31,6 +31,7 @@ export function StudioStartForm(){
   setError("");
   const p=new URLSearchParams({width:String(w),depth:String(d),road,bedrooms,floors,parking,shape});
   if(siteShape.kind!=="rectangle"){p.set("notchWidth",String(siteShape.notchWidthFt));p.set("notchDepth",String(siteShape.notchDepthFt));}
+  window.dispatchEvent(new Event("neerva:navigation-start"));
   router.push("/design-studio/portfolio?"+p.toString());
  }
  return <form className="nstudio-start-form" onSubmit={submit} aria-label="Start a plot-specific architectural concept">
