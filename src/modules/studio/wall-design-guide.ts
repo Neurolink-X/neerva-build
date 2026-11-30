@@ -3,7 +3,7 @@ import {isPremiumRaster} from "./premium-wall-raster.ts";
 import type {Pattern,PatternGroup} from "./wall-patterns.ts";
 /** One recommendation per collection; no second catalogue or duplicated design IDs. */
 export const collectionGuide={
- Signature:{title:"Signature murals",description:"Hand-painted floral murals, metallic accents and brush textures; Orbit Rings remains a focal accent.",tip:"Leave breathing space around the artwork; avoid repeating it across every wall."},
+ Signature:{title:"Signature murals",description:"Carved stone-inspired relief, champagne metallic inlay, hand-painted florals and curated focal accents.",tip:"Leave breathing space around the artwork; avoid repeating it across every wall."},
  Murals:{title:"Nature murals",description:"Artist-inspired ink washes, botanical brushwork, painted architectural compositions and detailed nature frescoes.",tip:"Use a subtle accent on a broad wall. Transfer the design with a stencil or grid and test on a sample board."},
  Nature:{title:"Nature-inspired",description:"Full-wall botanical frescoes and layered landscapes, with original blossom artwork.",tip:"Muted greens, warm ivory and earthy tones work well; keep the other walls quiet."},
  Classic:{title:"Classic luxury",description:"Refined linework and architectural detail for dining and formal spaces.",tip:"Use a restrained accent colour and review the stencil scale on a sample board."},
