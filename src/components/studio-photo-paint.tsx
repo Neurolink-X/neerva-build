@@ -131,9 +131,9 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  const stopArtworkViewport=useCallback(()=>{artworkViewport.current=null;artworkPress.current=null;if(artworkFrameRef.current!==null){cancelAnimationFrame(artworkFrameRef.current);artworkFrameRef.current=null;}},[]);
  const restoreArtworkViewport=useCallback(()=>{const hold=artworkViewport.current;if(!hold)return;if(performance.now()>hold.until){stopArtworkViewport();return;}if(Math.abs(window.scrollY-hold.y)>1)window.scrollTo({top:hold.y,left:window.scrollX,behavior:"instant"});},[stopArtworkViewport]);
  useLayoutEffect(()=>{restoreArtworkViewport();});
- useEffect(()=>{const cancel=()=>stopArtworkViewport();window.addEventListener("touchstart",cancel,{passive:true,capture:true});window.addEventListener("touchmove",cancel,{passive:true,capture:true});window.addEventListener("wheel",cancel,{passive:true,capture:true});window.addEventListener("pointerdown",cancel,true);window.addEventListener("keydown",cancel,true);window.addEventListener("resize",cancel);window.addEventListener("scroll",restoreArtworkViewport,{passive:true});return()=>{window.removeEventListener("touchstart",cancel,true);window.removeEventListener("touchmove",cancel,true);window.removeEventListener("wheel",cancel,true);window.removeEventListener("pointerdown",cancel,true);window.removeEventListener("keydown",cancel,true);window.removeEventListener("resize",cancel);window.removeEventListener("scroll",restoreArtworkViewport);stopArtworkViewport();};},[stopArtworkViewport,restoreArtworkViewport]);
+ useEffect(()=>{const cancel=()=>stopArtworkViewport();window.addEventListener("touchmove",cancel,{passive:true,capture:true});window.addEventListener("wheel",cancel,{passive:true,capture:true});window.addEventListener("pointerdown",cancel,true);window.addEventListener("keydown",cancel,true);window.addEventListener("resize",cancel);window.addEventListener("scroll",restoreArtworkViewport,{passive:true});return()=>{window.removeEventListener("touchmove",cancel,true);window.removeEventListener("wheel",cancel,true);window.removeEventListener("pointerdown",cancel,true);window.removeEventListener("keydown",cancel,true);window.removeEventListener("resize",cancel);window.removeEventListener("scroll",restoreArtworkViewport);stopArtworkViewport();};},[stopArtworkViewport,restoreArtworkViewport]);
  function holdArtworkViewport(key:Pattern){const press=artworkPress.current;const y=press?.key===key&&performance.now()-press.at<700?press.y:window.scrollY;stopArtworkViewport();artworkViewport.current={y,until:performance.now()+700};restoreArtworkViewport();const frame=()=>{restoreArtworkViewport();artworkFrameRef.current=artworkViewport.current?requestAnimationFrame(frame):null;};artworkFrameRef.current=requestAnimationFrame(frame);}
- const [pickDesignWall,setPickDesignWall]=useState(false),[pickFacadeDesign,setPickFacadeDesign]=useState(false);
+ const [pickFacadeDesign,setPickFacadeDesign]=useState(false);
  const [allInterior,setAllInterior]=useState(false),[interiorWholeShade,setInteriorWholeShade]=useState(colour);
  const [patchMode,setPatchMode]=useState(false),[extraPaintAreas,setExtraPaintAreas]=useState<MaskCorner[][]>([]);
  const [uploadError,setUploadError]=useState("");
@@ -149,7 +149,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  const groups=exterior?Object.keys(exteriorCollections) as PatternGroup[]:Object.keys(patternGroups) as PatternGroup[];
  const shownPatterns:readonly Pattern[]=exterior?exteriorCollections[exteriorGroup]:[...patternGroups[activeGroup],...(isRetiredPattern(selectedPattern)&&activeGroup===groupForPattern(selectedPattern)?[selectedPattern]:[])];
  const guide=exterior?exteriorGuide[exteriorGroup]:collectionGuide[activeGroup];
- const designOpen=mode==="design"||pickDesignWall||pickFacadeDesign;
+ const designOpen=mode==="design"||pickFacadeDesign;
  const effectivePattern=activePattern(mode,selectedPattern);
  const designRecipe=detailedWallRecipe(selectedPattern);
  const execution=exterior?undefined:paintExecution(selectedPattern);
@@ -259,7 +259,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   for(const surface of tintCache.current.values()){surface.width=0;surface.height=0;}tintCache.current.clear();sourceLuma.current=null;tintPixels.current=null;if(patternScratch.current){patternScratch.current.width=0;patternScratch.current.height=0;patternScratch.current=null;}
   if(pending.current){pending.current.onload=null;pending.current.onerror=null;pending.current.src="";pending.current=null;}
   if(image.current){image.current.width=0;image.current.height=0;}
-  setCloseUp(false);setPickDesignWall(false);setPickFacadeDesign(false);setAllInterior(false);setPatchMode(false);setExtraPaintAreas([]);setPreset(corners&&mask?{points:corners,mask}:null);
+  setCloseUp(false);setPickFacadeDesign(false);setAllInterior(false);setPatchMode(false);setExtraPaintAreas([]);setPreset(corners&&mask?{points:corners,mask}:null);
   if(url.current?.startsWith("blob:"))URL.revokeObjectURL(url.current);
   setWalls([]);setEditing(null);url.current=next;image.current=null;setReady(false);setMessage("Loading photo…");
   setHistory(emptyMaskHistory());setShowOriginal(false);
@@ -321,13 +321,13 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   if(index==="all"&&allInterior){return;}if(typeof index==="number"&&!allInterior&&(editing===index||(editing===null&&valid&&index===walls.length)))return;
   if(!allInterior&&points.length>0&&!valid){setMessage("Finish the four corners, or reset the incomplete wall before switching.");return;}
   const saved=snapshotInterior();setWalls(saved);setCloseUp(false);setShowOriginal(false);
-  if(index==="all"){setPickDesignWall(false);setAllInterior(true);setInteriorWholeShade(base);setMode("paint");setEditing(null);setHistory(emptyMaskHistory());return;}
-  if(index==="new"){setPickDesignWall(false);setAllInterior(false);setEditing(null);setHistory(emptyMaskHistory());setMode("paint");setMessage("Mark four corners of the next visible wall, avoiding openings.");return;}
-  if(saved[index]){applyInteriorStyle(saved[index],index);if(pickDesignWall){setPattern(selectedPattern);setPatternGroup(groupForPattern(selectedPattern));setMode("design");setPickDesignWall(false);setMessage("Designing "+wallLabel(index)+". Choose an artwork below.");}}
+  if(index==="all"){setAllInterior(true);setInteriorWholeShade(base);setMode("paint");setEditing(null);setHistory(emptyMaskHistory());return;}
+  if(index==="new"){setAllInterior(false);setEditing(null);setHistory(emptyMaskHistory());setMode("paint");setMessage("Mark four corners of the next visible wall, avoiding openings.");return;}
+  if(saved[index])applyInteriorStyle(saved[index],index);
  }
  function switchCustomSurface(outside:boolean){
   if(outside===customExterior)return;
-  setPickDesignWall(false);setPickFacadeDesign(false);
+  setPickFacadeDesign(false);
   const next=changeWallContext(snapshotInterior(),outside),selected=allInterior?0:editing??(valid?next.length-1:-1);
   setCustomExterior(outside);setWalls(next);setAllInterior(false);setCloseUp(false);setShowOriginal(false);
   const wall=selected>=0?next[selected]:undefined;
@@ -338,8 +338,8 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  }
  function chooseMode(next:"paint"|"design"){
   if(awaitingConfirmation){setMessage("Mark four corners and confirm the wall first.");return;}
-  if(next==="paint"){setPickDesignWall(false);setPickFacadeDesign(false);if(next===mode)return;}
-  if(allInterior&&next==="design"){const saved=snapshotInterior();const index=0,wall=saved[index];if(!wall){setMessage("Mark a wall before choosing a design.");return;}setWalls(saved);applyInteriorStyle(wall,index);setPickDesignWall(false);setMode("design");if(wall.pattern==="plain"){setPattern(selectedPattern);setPatternGroup(groupForPattern(selectedPattern));}setMessage("Designing "+wallLabel(index)+". Select another wall above to edit its finish.");return;}
+  if(next==="paint"){setPickFacadeDesign(false);if(next===mode)return;}
+  if(allInterior&&next==="design"){const saved=snapshotInterior();const index=0,wall=saved[index];if(!wall){setMessage("Mark a wall before choosing a design.");return;}setWalls(saved);applyInteriorStyle(wall,index);setMode("design");if(wall.pattern==="plain"){setPattern(selectedPattern);setPatternGroup(groupForPattern(selectedPattern));}setMessage("Designing "+wallLabel(index)+". Select another wall above to edit its finish.");return;}
   if(next===mode)return;
 
   setPatchMode(false);if(scene==="facade")setHistory(emptyMaskHistory());
@@ -351,7 +351,6 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  function chooseArtwork(key:Pattern){
   holdArtworkViewport(key);
   if(pickFacadeDesign){const zone=recommendedZone??facadeZones[0]?.id;if(!zone)return;chooseTarget(zone);setPattern(key);setPatternGroup(exteriorGroupFor(key));setMode("design");setShowOriginal(false);return;}
-  if(pickDesignWall){const saved=snapshotInterior();if(!saved.length)return;setWalls(saved);applyInteriorStyle(saved[0],0);setPickDesignWall(false);setMode("design");setPattern(key);setPatternGroup(groupForPattern(key));if(!keepShades){const [nextBase,nextAccent]=designPreviewPalette(key);if(onColourChange){onColourChange(nextBase);setOverride(null)}else setOverride({source:colour,value:nextBase});setAccent(nextAccent);setOpacity(.95);}setMessage("Design applied to "+wallLabel(0)+". Select another wall to change its design.");return;}
   if(key===selectedPattern){setShowOriginal(false);return;}
   setPattern(key);setShowOriginal(false);
   if(!exterior&&!keepShades){setOpacity(.95);const [nextBase,nextAccent]=designPreviewPalette(key);if(onColourChange){onColourChange(nextBase);setOverride(null)}else setOverride({source:colour,value:nextBase});setAccent(nextAccent);}
@@ -395,14 +394,14 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   <div className="paint-source"><button type="button" aria-pressed={scene==="room"} onClick={()=>{if(scene!=="room"||!ready)openRoom()}}>Sample room</button><button type="button" aria-pressed={scene==="facade"} onClick={()=>openFacade()}>Sample house exterior</button><label>Use my home photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={load}/></label></div>
   {scene==="room"&&<label className="paint-room-choice">Room sample <select aria-label="Room sample" value={roomPhoto} onChange={e=>openRoom(e.target.value as RoomPhoto)}><option value="corner">Corner living room · two ready walls</option><option value="feature">Feature wall · ready to paint</option><option value="daylight">Daylight room · mark one wall manually</option></select></label>}
   {scene==="room"&&roomPhoto==="daylight"&&<p className="paint-reference-note">Tap four wall corners clockwise, avoiding furniture, windows and doors. Confirm the wall before selecting paint or artwork.</p>}
-  {scene==="room"&&roomPhoto==="daylight"&&ready&&(valid||walls.length>0)&&<button type="button" onClick={()=>{setWalls([]);setPreset(null);setEditing(null);setAllInterior(false);setPickDesignWall(false);setMode("paint");setHistory(emptyMaskHistory());setCloseUp(false);setShowOriginal(false);setMessage("Tap four wall corners clockwise, avoiding doors, windows and furniture.");}}>Mark wall manually</button>}
+  {scene==="room"&&roomPhoto==="daylight"&&ready&&(valid||walls.length>0)&&<button type="button" onClick={()=>{setWalls([]);setPreset(null);setEditing(null);setAllInterior(false);setMode("paint");setHistory(emptyMaskHistory());setCloseUp(false);setShowOriginal(false);setMessage("Tap four wall corners clockwise, avoiding doors, windows and furniture.");}}>Mark wall manually</button>}
   {uploadError&&<p role="alert" className="paint-preview-status">{uploadError}</p>}
   {scene==="facade"&&<div className="paint-sample-gallery" data-journey="premium" role="group" aria-label="Choose sample house">{[...facadeSamples].sort((a,b)=>(["compact-family","modern-courtyard","family","contemporary","villa"].indexOf(a.id)-["compact-family","modern-courtyard","family","contemporary","villa"].indexOf(b.id))).map(s=><button key={s.id} data-facade-sample={s.id} type="button" aria-pressed={s.id===sampleId} onClick={()=>openFacade(s.id)}><span className="paint-sample-photo"><NextImage src={houseJourneyImageUrl(s.src)} alt="" fill sizes={s.id==="compact-family"?"(max-width:900px) 90vw, 440px":"(max-width:600px) 46vw, (max-width:1100px) 42vw, 240px"} loading="lazy"/></span><strong>{s.label}</strong><small>{s.description}</small></button>)}</div>}
   {scene==="facade"&&<p className="paint-sample-feedback" role="status">{ready?"Previewing: ":message==="Loading photo…"?"Preparing: ":"Selected: "}<strong>{sample.label}</strong>{ready?" · Try a colour or wall design.":""}</p>}
   {scene==="custom"&&<fieldset className="paint-more"><legend>Photo surface</legend>{([false,true] as const).map(outside=><label key={String(outside)}><input type="radio" name="custom-wall-context" checked={customExterior===outside} onChange={()=>switchCustomSurface(outside)}/>{outside?"Exterior wall":"Interior wall"}</label>)}<small>Switching surface type keeps wall selections and colours; incompatible designs return to plain paint.</small></fieldset>}
-  {!exterior&&ready&&!awaitingConfirmation&&(valid||walls.length>0)&&<div className="paint-targets interior-wall-targets" role="group" aria-label={pickDesignWall?"Choose which wall gets the design":"Choose interior wall"}><button type="button" aria-pressed={allInterior} onClick={()=>selectInterior("all")}>All walls</button>{walls.map((_,i)=><button type="button" key={i} aria-pressed={!allInterior&&editing===i} onClick={()=>selectInterior(i)}>{wallLabel(i)}</button>)}{valid&&editing===null&&<button type="button" aria-pressed={!allInterior} onClick={()=>selectInterior(walls.length)}>{wallLabel(walls.length)}</button>}{!(scene==="room"&&roomPhoto==="corner")&&<button type="button" disabled={!valid&&!allInterior} onClick={()=>selectInterior("new")}>+ Add wall</button>}</div>}
-  {!exterior&&ready&&!awaitingConfirmation&&(valid||walls.length>0)&&<p className="paint-interior-target-note">{pickDesignWall?"Select a wall above, or choose a design for "+wallLabel(0)+".":allInterior?"All walls: base paint. Paint + design opens the first marked wall; other finishes stay unchanged.":"Editing "+wallLabel(editing??walls.length)+". Select any wall above to edit it independently."}{allInterior&&base===interiorWholeShade&&walls.some(w=>w.colour!==base)&&<button type="button" className="paint-quiet" onClick={()=>{setWalls(w=>w.map(wall=>({...wall,colour:base})));setInteriorWholeShade(base);setShowOriginal(false)}}>Apply current colour to all</button>}</p>}
-  <div className="paint-mode" role="group" aria-label="Paint preview mode"><button disabled={awaitingConfirmation} type="button" aria-pressed={mode==="paint"&&!pickDesignWall&&!pickFacadeDesign} onClick={()=>chooseMode("paint")}>Plain paint</button><button disabled={awaitingConfirmation} type="button" aria-pressed={mode==="design"||pickDesignWall||pickFacadeDesign} onClick={()=>chooseMode("design")}>Paint + design</button></div>
+  {!exterior&&ready&&!awaitingConfirmation&&(valid||walls.length>0)&&<div className="paint-targets interior-wall-targets" role="group" aria-label="Choose interior wall"><button type="button" aria-pressed={allInterior} onClick={()=>selectInterior("all")}>All walls</button>{walls.map((_,i)=><button type="button" key={i} aria-pressed={!allInterior&&editing===i} onClick={()=>selectInterior(i)}>{wallLabel(i)}</button>)}{valid&&editing===null&&<button type="button" aria-pressed={!allInterior} onClick={()=>selectInterior(walls.length)}>{wallLabel(walls.length)}</button>}{!(scene==="room"&&roomPhoto==="corner")&&<button type="button" disabled={!valid&&!allInterior} onClick={()=>selectInterior("new")}>+ Add wall</button>}</div>}
+  {!exterior&&ready&&!awaitingConfirmation&&(valid||walls.length>0)&&<p className="paint-interior-target-note">{allInterior?"All walls: base paint. Paint + design opens the first marked wall; other finishes stay unchanged.":"Editing "+wallLabel(editing??walls.length)+". Select any wall above to edit it independently."}{allInterior&&base===interiorWholeShade&&walls.some(w=>w.colour!==base)&&<button type="button" className="paint-quiet" onClick={()=>{setWalls(w=>w.map(wall=>({...wall,colour:base})));setInteriorWholeShade(base);setShowOriginal(false)}}>Apply current colour to all</button>}</p>}
+  <div className="paint-mode" role="group" aria-label="Paint preview mode"><button disabled={awaitingConfirmation} type="button" aria-pressed={mode==="paint"&&!pickFacadeDesign} onClick={()=>chooseMode("paint")}>Plain paint</button><button disabled={awaitingConfirmation} type="button" aria-pressed={mode==="design"||pickFacadeDesign} onClick={()=>chooseMode("design")}>Paint + design</button></div>
   
   {scene==="facade"&&<div className="paint-design-target-note" role="status">{pickFacadeDesign?<><strong>Choose an exterior design area.</strong> Select an area or a design below.</>:mode==="design"?<>Designing <strong>{facadeZones.find(z=>z.id===target)?.label??"selected surface"}</strong>. Full exterior preserves all applied designs.</>:<>Paint the full exterior or select a specific surface.</>}</div>}
   {scene==="facade"&&<div className="paint-targets" role="group" aria-label="Choose exterior paint area"><button type="button" aria-pressed={target==="all"} onClick={()=>chooseTarget("all")}>Full exterior</button>{facadeZones.map(z=><button key={z.id} type="button" aria-pressed={target===z.id} onClick={()=>chooseTarget(z.id)}>{z.label}{z.id===recommendedZone?" · Best for design":""}</button>)}</div>}
@@ -432,7 +431,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   {ready&&scene!=="facade"&&!allInterior&&!(scene==="room"&&roomPhoto==="corner")&&<div className="paint-actions paint-wall-actions paint-compact-actions" role="group" aria-label="Wall preview actions">
       <button className="paint-quiet" type="button" disabled={!valid||originalVisible} onClick={()=>{
     const wall={points,colour:base,pattern:effectivePattern,accent,opacity,mask:currentMask};
-    setWalls(current=>commitInteriorWall(current,editing,wall));setAllInterior(false);setPickDesignWall(false);setPreset(null);
+    setWalls(current=>commitInteriorWall(current,editing,wall));setAllInterior(false);setPreset(null);
     setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setMessage("Wall kept. Mark another wall or edit a saved wall below.");
    }}>Keep wall & select another</button>
 
@@ -441,12 +440,12 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
     selectInterior(i);
    }}>Edit wall {i+1}</button>)}
    {editing!==null&&<button type="button" onClick={()=>{
-    setWalls(current=>current.filter((_,i)=>i!==editing));setEditing(null);setHistory(emptyMaskHistory());setShowOriginal(false);setPickDesignWall(false);setMode("paint");setPreset(null);
+    setWalls(current=>current.filter((_,i)=>i!==editing));setEditing(null);setHistory(emptyMaskHistory());setShowOriginal(false);setMode("paint");setPreset(null);
    }}>Remove this wall</button>}
 
    <button type="button" disabled={!points.length} onClick={()=>{setCloseUp(false);setHistory(undoCorner)}}>Undo corner</button>
    <button type="button" disabled={!history.redo.length} onClick={()=>setHistory(redoCorner)}>Redo corner</button>
-   <button type="button" className="paint-quiet" onClick={()=>{setAllInterior(false);setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setShowOriginal(false);setPickDesignWall(false);setMode("paint");setPreset(null)}}>Reset wall selection ({points.length}/4)</button>
+   <button type="button" className="paint-quiet" onClick={()=>{setAllInterior(false);setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setShowOriginal(false);setMode("paint");setPreset(null)}}>Reset wall selection ({points.length}/4)</button>
    </div></details>
   </div>}
   {showReport&&<details className="paint-more" onToggle={e=>setReportOpen(e.currentTarget.open)}><summary>Detailed Studio report</summary>{reportOpen&&<StudioPremiumTools product="colour_studio" base={base} accent={mode==="design"?renderedAccent:base} room={exterior?"Selected exterior colour":scene==="room"&&roomPhoto==="corner"&&!allInterior&&editing!==null?wallLabel(editing) :"Selected interior colour"}/>}</details>}
