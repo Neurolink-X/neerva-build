@@ -341,3 +341,10 @@ html:has(.visualizer-app .paint-live-workspace){overflow-anchor:none}
 .visualizer-app .paint-pattern-groups{touch-action:pan-x pan-y;scrollbar-width:thin}
 .visualizer-app .wall-pattern-options,.visualizer-app .paint-live-tools,.visualizer-app .paint-artwork-media{overflow-anchor:none}
 html:has(.visualizer-app .paint-live-workspace){scroll-behavior:auto!important}
+
+/* A lightweight mirror of the already-rendered canvas. No new photo request,
+   second artwork renderer, scroll jump or input interception. */
+.neerva-artwork-live-dock{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px));z-index:60;width:clamp(150px,43vw,300px);max-width:calc(100vw - 24px);box-sizing:border-box;border:1px solid #c6d4c8;border-radius:12px;padding:6px;background:#fff;color:#234334;box-shadow:0 4px 18px #142e2440;pointer-events:none;overflow:hidden;contain:layout paint}
+.neerva-artwork-live-dock-label{display:flex;justify-content:space-between;gap:6px;font:650 11px/1.4 system-ui,sans-serif;padding:2px 4px 5px}
+.neerva-artwork-live-dock canvas{display:block;width:100%;height:auto;max-height:24dvh;object-fit:contain;border-radius:6px;background:#f4f4ef}
+@media(max-height:480px){.neerva-artwork-live-dock{width:clamp(125px,30vw,220px)}.neerva-artwork-live-dock canvas{max-height:25dvh}}
