@@ -1,4 +1,5 @@
 "use client";
+import {createPortal} from "react-dom";
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ChangeEvent,type PointerEvent as ReactPointerEvent,type ReactNode} from "react";
 import {addCorner,emptyMaskHistory,redoCorner,undoCorner,validWallMask,type MaskCorner} from "@/modules/studio/mask-editor";
 import {encodedPhotoDimensions,photoDimensionsAllowed,paintPreviewDimensions} from "@/modules/studio/photo-budget";
@@ -100,7 +101,7 @@ function drawWall(ctx:CanvasRenderingContext2D,wall:Wall,w:number,h:number,tinte
 }
 export function StudioPhotoPaint({colour,onColourChange,colourControls,showReport=false}:{colour:string;onColourChange?:(colour:string)=>void;colourControls?:ReactNode;showReport?:boolean}){
  const [walls,setWalls]=useState<Wall[]>([]),[editing,setEditing]=useState<number|null>(null);
- const [pattern,setPattern]=useState<Pattern>("sunDisc"),[accent,setAccent]=useState("#c4925f");
+ const [pattern,setPattern]=useState<Pattern>("signaturePearl"),[accent,setAccent]=useState("#c4925f");
  const [patternGroup,setPatternGroup]=useState<PatternGroup>("Signature");
  const [mode,setMode]=useState<"paint"|"design">("paint"),[opacity,setOpacity]=useState(.78);
  const [scene,setScene]=useState<"room"|"facade"|"custom">("room"),[target,setTarget]=useState<FacadeTarget>("all"),[facadeStyles,setFacadeStyles]=useState<FacadeStyles>({});
@@ -133,6 +134,9 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  useLayoutEffect(()=>{restoreArtworkViewport();});
  useEffect(()=>{const cancel=()=>stopArtworkViewport();window.addEventListener("touchmove",cancel,{passive:true,capture:true});window.addEventListener("wheel",cancel,{passive:true,capture:true});window.addEventListener("pointerdown",cancel,true);window.addEventListener("keydown",cancel,true);window.addEventListener("resize",cancel);window.addEventListener("scroll",restoreArtworkViewport,{passive:true});return()=>{window.removeEventListener("touchmove",cancel,true);window.removeEventListener("wheel",cancel,true);window.removeEventListener("pointerdown",cancel,true);window.removeEventListener("keydown",cancel,true);window.removeEventListener("resize",cancel);window.removeEventListener("scroll",restoreArtworkViewport);stopArtworkViewport();};},[stopArtworkViewport,restoreArtworkViewport]);
  function holdArtworkViewport(key:Pattern){const press=artworkPress.current;const y=press?.key===key&&performance.now()-press.at<700?press.y:window.scrollY;stopArtworkViewport();artworkViewport.current={y,until:performance.now()+700};restoreArtworkViewport();const frame=()=>{restoreArtworkViewport();artworkFrameRef.current=artworkViewport.current?requestAnimationFrame(frame):null;};artworkFrameRef.current=requestAnimationFrame(frame);}
+ const mirrorCanvas=useRef<HTMLCanvasElement>(null),liveTools=useRef<HTMLDivElement>(null);
+ const [dockVisible,setDockVisible]=useState(false);
+ const copyLivePreview=useCallback(()=>{const source=canvas.current,dest=mirrorCanvas.current;if(!source||!dest||!source.width||!source.height)return;const scale=Math.min(1,420/Math.max(source.width,source.height));const w=Math.max(1,Math.round(source.width*scale)),h=Math.max(1,Math.round(source.height*scale));if(dest.width!==w)dest.width=w;if(dest.height!==h)dest.height=h;dest.getContext("2d")?.drawImage(source,0,0,w,h);},[canvas]);
  const [pickDesignWall,setPickDesignWall]=useState(false),[pickFacadeDesign,setPickFacadeDesign]=useState(false);
  const [allInterior,setAllInterior]=useState(false),[interiorWholeShade,setInteriorWholeShade]=useState(colour);
  const [patchMode,setPatchMode]=useState(false),[extraPaintAreas,setExtraPaintAreas]=useState<MaskCorner[][]>([]);
@@ -143,13 +147,24 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  const [customExterior,setCustomExterior]=useState(false);
  const exterior=scene==="facade"||(scene==="custom"&&customExterior);
  const interiorDetail=!exterior&&closeUp&&!allInterior&&valid;
- const selectedPattern:Pattern=exterior?(isExteriorPattern(pattern)?pattern:"facadeTwoTone"):(isExteriorPattern(pattern)?"sunDisc":pattern);
+ const selectedPattern:Pattern=exterior?(isExteriorPattern(pattern)?pattern:"facadeTwoTone"):(isExteriorPattern(pattern)?"signaturePearl":pattern);
  const exteriorGroup=Object.hasOwn(exteriorCollections,patternGroup)?patternGroup as keyof typeof exteriorCollections:exteriorGroupFor(selectedPattern);
  const activeGroup:PatternGroup=exterior?exteriorGroup:patternGroup;
  const groups=exterior?Object.keys(exteriorCollections) as PatternGroup[]:Object.keys(patternGroups) as PatternGroup[];
  const shownPatterns:readonly Pattern[]=exterior?exteriorCollections[exteriorGroup]:[...patternGroups[activeGroup],...(isRetiredPattern(selectedPattern)&&activeGroup===groupForPattern(selectedPattern)?[selectedPattern]:[])];
  const guide=exterior?exteriorGuide[exteriorGroup]:collectionGuide[activeGroup];
  const designOpen=mode==="design"||pickDesignWall||pickFacadeDesign;
+ useEffect(()=>{
+  if(!ready||!designOpen||awaitingConfirmation)return;
+  const source=canvas.current,tools=liveTools.current;if(!source||!tools)return;
+  const media=window.matchMedia("(max-width: 1100px), (pointer: coarse)");let frame=0,disposed=false;
+  const sync=()=>{frame=0;if(disposed)return;const v=window.visualViewport?.height??window.innerHeight,p=source.getBoundingClientRect(),t=tools.getBoundingClientRect();setDockVisible(media.matches&&p.width>0&&p.bottom<Math.min(145,v*.24)&&t.bottom>0&&t.top<v);};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(sync);};
+  const observer=new IntersectionObserver(schedule,{threshold:[0,.25,.5,1]});observer.observe(source);observer.observe(tools);
+  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});window.visualViewport?.addEventListener("resize",schedule);media.addEventListener("change",schedule);schedule();
+  return()=>{disposed=true;if(frame)cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.visualViewport?.removeEventListener("resize",schedule);media.removeEventListener("change",schedule);};
+ },[ready,designOpen,awaitingConfirmation]);
+ useLayoutEffect(()=>{if(dockVisible&&ready&&designOpen)copyLivePreview();},[dockVisible,ready,designOpen,copyLivePreview]);
  const effectivePattern=activePattern(mode,selectedPattern);
  const designRecipe=detailedWallRecipe(selectedPattern);
  const execution=exterior?undefined:paintExecution(selectedPattern);
@@ -250,7 +265,8 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
     ctx.fillText(String(i+1),p.x*w+9,p.y*h-8);ctx.fillStyle="#ffe16a";
    }ctx.restore();
   }
- },[points,base,accent,effectivePattern,opacity,walls,editing,ready,originalVisible,valid,currentMask,scene,target,facadeStyles,facadeZones,patchMode,extraPaintAreas,wholeShade,activeTextures,allInterior,interiorWholeShade,interiorDetail,exterior,awaitingConfirmation]);
+  copyLivePreview();
+ },[points,base,accent,effectivePattern,opacity,walls,editing,ready,originalVisible,valid,currentMask,scene,target,facadeStyles,facadeZones,patchMode,extraPaintAreas,wholeShade,activeTextures,allInterior,interiorWholeShade,interiorDetail,exterior,awaitingConfirmation,copyLivePreview]);
  const openPhoto=useCallback((next:string, corners?:MaskCorner[],mask?:PhotoMask,preMarked?:Wall[],crop?:{x:number;y:number;w:number;h:number})=>{
   ++uploadGeneration.current;setUploadError("");
   const ticket=++generation.current;
@@ -285,7 +301,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   photoTimer.current=window.setTimeout(()=>{if(generation.current!==ticket)return;release();image.current=null;setReady(false);setMessage("Photo loading timed out. Retry the sample or choose another photo.");},15000);
   img.src=next;
  },[setCloseUp,setPreset,setWalls,setEditing,setReady,setHistory,setShowOriginal,setMessage,setPatchMode,setExtraPaintAreas]);
- const openRoom=useCallback((photo:RoomPhoto="corner")=>{setScene("room");setRoomPhoto(photo);setMode("paint");setPattern("sunDisc");setPatternGroup("Signature");
+ const openRoom=useCallback((photo:RoomPhoto="corner")=>{setScene("room");setRoomPhoto(photo);setMode("paint");setPattern("signaturePearl");setPatternGroup("Signature");
  if(photo==="corner"){openPhoto(roomPhotos.corner,undefined,undefined,cornerRoomInitialWalls(latestBase.current));}else if(photo==="feature"){openPhoto(roomPhotos.feature,[{x:40/420,y:34/280},{x:373/420,y:37/280},{x:373/420,y:215/280},{x:40/420,y:215/280}],roomMask);}else{openPhoto(roomPhotos.daylight);}
  },[openPhoto,setScene]);
  function openFacade(id:FacadeSampleId=sampleId){
@@ -333,7 +349,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   const wall=selected>=0?next[selected]:undefined;
   if(wall){applyInteriorStyle(wall,selected);return;}
   const retained=compatibleWallPattern(effectivePattern,outside);
-  setMode(retained==="plain"?"paint":"design");setPattern(retained==="plain"?(outside?"facadeTwoTone":"sunDisc"):retained);
+  setMode(retained==="plain"?"paint":"design");setPattern(retained==="plain"?(outside?"facadeTwoTone":"signaturePearl"):retained);
   setPatternGroup(retained==="plain"?(outside?"Modern":"Signature"):outside?exteriorGroupFor(retained):groupForPattern(retained));
  }
  function chooseMode(next:"paint"|"design"){
@@ -371,7 +387,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
    const dimensions=encodedPhotoDimensions(new Uint8Array(await f.slice(0,1024*1024).arrayBuffer()));
    if(ticket!==uploadGeneration.current)return;
    if(!dimensions||!photoDimensionsAllowed(dimensions.width,dimensions.height)){setUploadError("Choose a still photo up to 16 megapixels. Resize unsupported or larger files first.");return;}
-   setScene("custom");setCustomExterior(false);setPattern("sunDisc");setPatternGroup("Signature");setMode("paint");openPhoto(URL.createObjectURL(f));
+   setScene("custom");setCustomExterior(false);setPattern("signaturePearl");setPatternGroup("Signature");setMode("paint");openPhoto(URL.createObjectURL(f));
   }catch{if(ticket===uploadGeneration.current)setUploadError("Could not read this photo. Try another image.");}
  }
  function addPoint(e:ReactPointerEvent<HTMLCanvasElement>){
@@ -420,7 +436,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   {!ready&&message!=="Loading photo…"&&scene!=="custom"&&<button type="button" className="paint-retry" onClick={()=>scene==="room"?openRoom(roomPhoto):openFacade()}>Retry photo</button>}
   {ready&&scene==="facade"&&(sampleId==="compact-family"||sampleId==="modern-courtyard"||sampleId==="family")&&<p className="paint-reference-note">AI-generated architectural concept · full elevation shown. Not an approved construction drawing.</p>}
   {ready&&<div className="paint-actions paint-compact-actions paint-preview-actions" role="group" aria-label="Live preview actions"><button type="button" disabled={scene!=="facade"&&!valid&&!walls.length} aria-pressed={originalVisible} onClick={toggleOriginal}>{interiorDetail?(originalVisible?"Show design":"View plain colour"):originalVisible?(scene==="facade"?"Show new paint":"Show new colour"):"View original"}</button><button type="button" className="paint-primary" disabled={awaitingConfirmation||patchMode||originalVisible||awaitingArtwork||(scene!=="facade"&&!valid&&(points.length>0||!walls.length))} onClick={saveImage}>Save colour preview</button></div>}
-  </div><div className="paint-live-tools">{awaitingConfirmation?<p role="status">Confirm the marked wall to unlock colours and designs.</p>:colourControls}  {!awaitingConfirmation&&designOpen&&<><details className="paint-more"><summary>Curated colour combinations</summary><div className="paint-pairings">{colourPairings.map(pair=><button key={pair.id} type="button" aria-pressed={base===pair.base&&accent===pair.accent} onClick={()=>{if(onColourChange){onColourChange(pair.base);setOverride(null)}else setOverride({source:colour,value:pair.base});setAccent(pair.accent);setShowOriginal(false)}}><span aria-hidden="true"><i style={{background:pair.base}}/><i style={{background:pair.accent}}/></span>{pair.label}</button>)}</div><small>Digital base and pattern colours, not physical shade samples.</small></details><h3 className="paint-pattern-title">{exterior?"Exterior Design Collections":"Interior Wall Design Collections"}</h3><p className="paint-design-hint">{exterior?"Exterior-appropriate paint effects only. Choose one accent surface; use exterior-rated materials.":"Choose a feature-wall design. Pre-marked masks protect furniture; keep manual selections clear of furniture and openings."}</p><div className="paint-pattern-groups" role="group" aria-label="Design collections">{groups.map(group=><button type="button" key={group} aria-pressed={activeGroup===group} onClick={()=>{setPatternGroup(group)}}>{group}</button>)}</div><div className="paint-collection-intro"><strong>{guide.title}</strong><p>{guide.description}</p></div><p className="paint-pattern-current paint-selected-artwork" role="status">{textureStatus==="loading"?"Loading detailed texture · vector preview available. ":textureStatus==="fallback"?"Detailed texture unavailable · vector preview active. ":""}Selected: {finishes[selectedPattern].name}{isRetiredPattern(selectedPattern)?" · previous design preserved":""}</p><div className="wall-pattern-options" role="group" aria-label="Wall design samples">
+  </div><div className="paint-live-tools" ref={liveTools}>{awaitingConfirmation?<p role="status">Confirm the marked wall to unlock colours and designs.</p>:colourControls}  {!awaitingConfirmation&&designOpen&&<><details className="paint-more"><summary>Curated colour combinations</summary><div className="paint-pairings">{colourPairings.map(pair=><button key={pair.id} type="button" aria-pressed={base===pair.base&&accent===pair.accent} onClick={()=>{if(onColourChange){onColourChange(pair.base);setOverride(null)}else setOverride({source:colour,value:pair.base});setAccent(pair.accent);setShowOriginal(false)}}><span aria-hidden="true"><i style={{background:pair.base}}/><i style={{background:pair.accent}}/></span>{pair.label}</button>)}</div><small>Digital base and pattern colours, not physical shade samples.</small></details><h3 className="paint-pattern-title">{exterior?"Exterior Design Collections":"Interior Wall Design Collections"}</h3><p className="paint-design-hint">{exterior?"Exterior-appropriate paint effects only. Choose one accent surface; use exterior-rated materials.":"Choose a feature-wall design. Pre-marked masks protect furniture; keep manual selections clear of furniture and openings."}</p><div className="paint-pattern-groups" role="group" aria-label="Design collections">{groups.map(group=><button type="button" key={group} aria-pressed={activeGroup===group} onClick={()=>{setPatternGroup(group)}}>{group}</button>)}</div><div className="paint-collection-intro"><strong>{guide.title}</strong><p>{guide.description}</p></div><p className="paint-pattern-current paint-selected-artwork" role="status">{textureStatus==="loading"?"Loading detailed texture · vector preview available. ":textureStatus==="fallback"?"Detailed texture unavailable · vector preview active. ":""}Selected: {finishes[selectedPattern].name}{isRetiredPattern(selectedPattern)?" · previous design preserved":""}</p><div className="wall-pattern-options" role="group" aria-label="Wall design samples">
    {shownPatterns.map(key=>{const [previewBase,chosenAccent]=exterior||keepShades||selectedPattern===key?[base,accent]:designPreviewPalette(key);const previewAccent=exterior?chosenAccent:readableArtworkAccent(previewBase,chosenAccent);const intensity=selectedPattern===key?opacity:1;return <button type="button" key={key} aria-pressed={selectedPattern===key} onPointerDown={e=>{if(e.isPrimary&&e.button===0)artworkPress.current={y:window.scrollY,key,x:e.clientX,pointerY:e.clientY,at:performance.now()};}} onPointerMove={e=>{const press=artworkPress.current;if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.pointerY)>10)artworkPress.current=null;}} onPointerCancel={()=>{artworkPress.current=null;}} onMouseDown={e=>{if(e.button===0)e.preventDefault();}} onClick={()=>chooseArtwork(key)}>
     <span className="paint-artwork-media">{textures[key]?<WallTextureSwatch texture={textures[key]} base={previewBase} accent={previewAccent} intensity={intensity} preserveComposition={fullArtwork(key)}/>:isSurfaceProfile(key)?<StudioSurfaceSwatch profile={key} base={previewBase} accent={previewAccent} intensity={intensity}/>:<WallArtworkSwatch pattern={key} base={previewBase} accent={previewAccent} intensity={intensity}/>}</span><span className="paint-artwork-name">{finishes[key].name}</span>{textures[key]===null&&hasWallRaster(key)&&<small aria-hidden="true" className="paint-finish-type">Illustrated fallback</small>}
    </button>})}
@@ -451,6 +467,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   </div>}
   {showReport&&<details className="paint-more" onToggle={e=>setReportOpen(e.currentTarget.open)}><summary>Detailed Studio report</summary>{reportOpen&&<StudioPremiumTools product="colour_studio" base={base} accent={mode==="design"?renderedAccent:base} room={exterior?"Selected exterior colour":scene==="room"&&roomPhoto==="corner"&&!allInterior&&editing!==null?wallLabel(editing) :"Selected interior colour"}/>}</details>}
   <p className="nbd-disclaimer">Corner, feature-wall and exterior samples have pre-marked surfaces. Other photos require manual wall selection. The 100 gaj sample is design inspiration, not a verified construction drawing. Full exterior colours all marked areas, not glass, timber, plants or neighbouring buildings. For your own photo, mark a flat wall and avoid openings. Preview shades retain lighting; edges and colours are approximate. Verify physical shade cards and measured wall area before buying.</p>
+  {dockVisible&&ready&&designOpen&&!awaitingConfirmation&&typeof document!=="undefined"&&createPortal(<aside className="neerva-artwork-live-dock" aria-hidden="true"><div className="neerva-artwork-live-dock-label"><span>Live preview</span><span>{textureStatus==="loading"?"Refining…":""}</span></div><canvas ref={mirrorCanvas}/></aside>,document.body)}
  </section>;
 }
 
