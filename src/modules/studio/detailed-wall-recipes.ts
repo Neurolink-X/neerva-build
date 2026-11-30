@@ -7,6 +7,14 @@ type Recipe=readonly [Material,string,string];
 /** Individually authored finish and placement guidance. No new artwork IDs or
  * network assets: every entry refers to its own existing distinct composition. */
 export const detailedWallRecipes={
+ archLimestone:["relief","Formal living or foyer","Use carved limestone-inspired tonal highlights around broad pilasters; a physical stone finish requires a separate specification."],
+ archBronze:["inlay","Dining or reception","Mark the recessed vertical reveals and apply compatible metallic glaze to the narrow highlights."],
+ archVault:["relief","Living or entry","Paint continuous plaster arch shadows with a measured template; recesses are an optical illusion."],
+ archTimber:["panel","TV wall or study","Use controlled vertical wood-grain brush strokes and contrasting fluted shadows; not installed timber."],
+ archOnyx:["wash","Lounge or headboard","Mirror the veining across the central joint and blend translucent stone-inspired glazes."],
+ archDeco:["inlay","Dining or foyer","Use a symmetric stepped profile and fine metallic highlight paint."],
+ archConcrete:["relief","Living or office","Mark staggered planes and paint directional edge shadows over a fine mineral-textured base."],
+ archParis:["panel","Formal living or bedroom","Align the double moulding profiles and dado line before painting; physical moulding is optional separate work."],
  atelierInk:["wash","Living or reading room","Build broad ink-inspired strokes in translucent layers and preserve the clean background."],
  atelierContour:["stencil","Study or passage","Transfer contour paths with a measured grid; use narrow contrasting brush lines."],
  atelierFold:["relief","TV feature wall","Mark the intersecting planes and paint restrained highlight and shadow gradients."],
@@ -81,7 +89,7 @@ export const detailedWallRecipes={
  grandSalon:["panel","Formal living","Use subtle moulding highlights with a calm base tone."]
 } as const satisfies Partial<Record<Pattern,Recipe>>;
 const originalImageRecipes:Partial<Record<Pattern,Recipe>>={eclipse:["inlay","Living or bedroom feature","Paint metallic floral highlights and open frames on a dark matte base."],arch:["pigment","TV or headboard wall","Mark a broad arch with tape and paint with two related tones."],botanical:["wash","Living or dining feature","Use muted greens and a specialist hand-painted mural finish."],facets:["inlay","Living or reception wall","Mark long intersecting lines with tape and apply thin metallic accents."]};
-export function detailedWallRecipe(key:Pattern):Recipe|undefined{if(originalImageRecipes[key])return originalImageRecipes[key];if(key.startsWith("atelier")&&Object.hasOwn(detailedWallRecipes,key))return (detailedWallRecipes as Partial<Record<Pattern,Recipe>>)[key];if(isPremiumRaster(key))return ["pigment","Living, bedroom or feature wall",premiumRasterNames[key]+": use an uninterrupted wall and verify the paint effect on a sample board; not physical relief."];return (detailedWallRecipes as Partial<Record<Pattern,Recipe>>)[key];}
+export function detailedWallRecipe(key:Pattern):Recipe|undefined{if(originalImageRecipes[key])return originalImageRecipes[key];if((key.startsWith("atelier")||key.startsWith("arch"))&&Object.hasOwn(detailedWallRecipes,key))return (detailedWallRecipes as Partial<Record<Pattern,Recipe>>)[key];if(isPremiumRaster(key))return ["pigment","Living, bedroom or feature wall",premiumRasterNames[key]+": use an uninterrupted wall and verify the paint effect on a sample board; not physical relief."];return (detailedWallRecipes as Partial<Record<Pattern,Recipe>>)[key];}
 export function wallFinishStrength(key:Pattern){const recipe=detailedWallRecipe(key);return recipe?{pigment:.016,wash:.035,stencil:.021,inlay:.013,relief:.028,panel:.022}[recipe[0]]:0;}
 
 /** Different finish families require different texture frequency and depth.
