@@ -81,6 +81,17 @@ const modernAtelier={
  atelierWeave:{name:"Textile atelier · artisan woven bands",motifs:[...repeat(10,i=>atelierFill([[i*.1,0],[i*.1+.045,0],[i*.1+.045,1],[i*.1,1]],i%2?.22:-.28,.9)),...repeat(8,i=>atelierFill([[0,i*.125+.02],[1,i*.125+.02],[1,i*.125+.075],[0,i*.125+.075]],i%2?-.32:.33,.67)),...repeat(10,i=>atelierLine([[i*.1+.048,0],[i*.1+.048,1]],.6,.6))]}
 } satisfies Record<string,{name:string;motifs:Motif[]}>;
 
+const architecturalAtelier={
+ archLimestone:{name:"Limestone · carved pilaster gallery",motifs:[...repeat(3,i=>atelierLine([[.08+i*.33,.07],[.08+i*.33,.95],[.14+i*.33,.95],[.14+i*.33,.07]],.55,1.6)),...repeat(3,i=>atelierLine([[.16+i*.33,.10],[.29+i*.33,.10],[.29+i*.33,.86],[.16+i*.33,.86],[.16+i*.33,.10]],-.35,1.4)),...grain(38,53)]},
+ archBronze:{name:"Bronze · recessed shadow reveals",motifs:[...repeat(5,i=>atelierFill([[.03+i*.2,.06],[.18+i*.2,.06],[.18+i*.2,.94],[.03+i*.2,.94]],i%2?.22:-.25,.93,"bevel")),...repeat(5,i=>atelierLine([[.18+i*.2,.06],[.18+i*.2,.94]],.7,1.6))]},
+ archVault:{name:"Vaulted arcade · sculpted plaster",motifs:[...repeat(3,i=>atelierLine([[.06+i*.33,.92],...Array.from({length:33},(_,j):Point=>[.17+i*.33+.11*Math.cos(Math.PI+j*Math.PI/32),.38+.23*Math.sin(Math.PI+j*Math.PI/32)]),[.28+i*.33,.92]],.55,2)),...repeat(3,i=>atelierLine([[.04+i*.33,.95],[.30+i*.33,.95]],-.35,1.8))]},
+ archTimber:{name:"Walnut · fluted joinery illusion",motifs:[...repeat(20,i=>atelierFill([[i*.05,0],[i*.05+.035,0],[i*.05+.035,1],[i*.05,1]],i%2?.22:-.34,.95,"bevel")),...repeat(20,i=>atelierLine([[i*.05+.035,0],[i*.05+.035,1]],.48,.8))]},
+ archOnyx:{name:"Onyx · bookmatched stone inlay",motifs:[...repeat(12,i=>atelierLine(atelierCurve(x=>.08+i*.075+.07*Math.sin(Math.abs(x-.5)*16+i*.7)),i%3===0?.55:-.2,.75)),atelierLine([[.5,0],[.5,1]],-.4,1.6),...grain(34,23)]},
+ archDeco:{name:"Art deco · stepped brass elevation",motifs:[...repeat(5,i=>atelierLine([[.08+i*.09,.9],[.08+i*.09,.25+i*.055],[.5,.07+i*.11],[.92-i*.09,.25+i*.055],[.92-i*.09,.9]],i%2?.65:-.25,1.5)),atelierLine([[0,.94],[1,.94]],.5,1.6)]},
+ archConcrete:{name:"Concrete · floating architectural planes",motifs:[atelierFill([[.04,.05],[.61,.05],[.61,.43],[.04,.43]],.25,.94,"bevel"),atelierFill([[.39,.49],[.96,.49],[.96,.94],[.39,.94]],-.32,.95,"bevel"),atelierFill([[.66,.05],[.96,.05],[.96,.43],[.66,.43]],-.18,.9),atelierFill([[.04,.49],[.34,.49],[.34,.94],[.04,.94]],.34,.94),...grain(65,17)]},
+ archParis:{name:"Parisian · double-profile boiserie",motifs:[...repeat(3,i=>atelierLine([[.04+i*.33,.08],[.29+i*.33,.08],[.29+i*.33,.65],[.04+i*.33,.65],[.04+i*.33,.08]],.53,1.8)),...repeat(3,i=>atelierLine([[.06+i*.33,.73],[.27+i*.33,.73],[.27+i*.33,.93],[.06+i*.33,.93],[.06+i*.33,.73]],-.33,1.6)),atelierLine([[0,.69],[1,.69]],.6,1.7)]}
+} satisfies Record<string,{name:string;motifs:Motif[]}>;
+
 export const finishes = {
  plain: {name:"Plain paint", motifs:[] as Motif[]},
  bands: {name:"Pinstripes", motifs:repeat(12,i=>({...line([(i+.5)/12,0],[(i+.5)/12,1]),alpha:i%3===0?.62:.23,weight:i%3===0?1.3:.55}))},
@@ -117,7 +128,7 @@ export const finishes = {
  reception:{name:"Reception feature wall",motifs:[{...box(.08,.10,.84,.80),alpha:.55,weight:1.6},...repeat(8,i=>({...line([.10+i*.033,.12],[.10+i*.033,.88]),alpha:.35,weight:1.4})),...repeat(8,i=>({...line([.66+i*.033,.12],[.66+i*.033,.88]),alpha:.35,weight:1.4}))]}
  ,herringbone:{name:"Chevron herringbone",motifs:repeat(6,i=>({...line([0,i/6],[.25,(i+.5)/6],[.5,i/6],[.75,(i+.5)/6],[1,i/6]),alpha:.68,weight:1.5}))},artDecoSunburst:{name:"Art deco sunburst",motifs:repeat(15,i=>({...line([.5,.8],[.5+.46*Math.cos(Math.PI+i*Math.PI/14),.8+.64*Math.sin(Math.PI+i*Math.PI/14)]),alpha:.55,weight:1.3}))},
   steppedColourBlock:{name:"Stepped colour block",motifs:[{filled:true,alpha:.74,points:[[0,1],[0,.45],[.32,.45],[.32,.62],[.65,.62],[.65,.8],[1,.8],[1,1]] as Point[]}]},
-  softConcrete:{name:"Fine concrete patina",motifs:[...grain(64,43),...repeat(14,i=>wave(.04+i*.07,.018,i*.91,.10,3))]},...decorativeArt,...newPaintedArt,...premiumArt,...modernAtelier,...exteriorArt
+  softConcrete:{name:"Fine concrete patina",motifs:[...grain(64,43),...repeat(14,i=>wave(.04+i*.07,.018,i*.91,.10,3))]},...decorativeArt,...newPaintedArt,...premiumArt,...modernAtelier,...architecturalAtelier,...exteriorArt
 } satisfies Record<string,{name:string;motifs:Motif[]}>;
 export type Pattern = keyof typeof finishes;
 for(const [key,name] of Object.entries(premiumRasterNames))finishes[key as Pattern].name=name;
@@ -135,7 +146,7 @@ export const patternGroups={
  Geometry:["facets","herringbone","grid","diagonal","panels","bands","hexGrid","angularWeave"],
  Printed:["silkBotanical","imperialVine","indigoMedallion","magnoliaRepeat","decoInlay","moroccanFiligree","palaceFloral","japaneseKamon"],
  "3D effects":["sculptFlute","sculptWave","sculptDiamond","sculptFold","sculptReed","sculptRibbon","sculptStone","sculptPrism"],
- Architectural:["atelierPanel","regencyPanel","palazzoPanel","artHotelPanel","walnutPanel","contemporaryPanel","grandSalon","archGallery"]
+ Architectural:["archLimestone","archBronze","archVault","archTimber","archOnyx","archDeco","archConcrete","archParis"]
 } as const satisfies Record<string,readonly Pattern[]>;
 const curated=new Set<Pattern>(Object.values(patternGroups).flat());
 export const retiredPatterns=patternKeys.filter(key=>key!=="plain"&&!curated.has(key)&&!isExteriorPattern(key));
