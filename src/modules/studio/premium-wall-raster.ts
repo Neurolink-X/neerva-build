@@ -1,7 +1,9 @@
 import {isPracticalPaintArt,practicalPaintShade} from "./practical-paint-art.ts";
+import {architecturalRasterNames,isArchitecturalRaster,architecturalWallShade} from "./architectural-wall-raster.ts";
 import type {Pattern} from "./wall-patterns.ts";
 // Original optical material artwork, not a photograph or physical relief.
 export const premiumRasterNames={
+ ...architecturalRasterNames,
  atelierInk:"Ink atelier · sweeping pigment",atelierContour:"Topographic gallery · fine contours",atelierFold:"Origami atelier · sculpted planes",atelierDrape:"Silk atelier · flowing drapery",atelierInlay:"Brass inlay · asymmetrical gallery",atelierBrush:"Abstract atelier · broad brushwork",atelierRibbon:"Ribbon sculpture · layered accents",atelierWeave:"Textile atelier · artisan woven bands",
  sunDisc:"Brushed mineral wash",layeredArches:"Layered painted arches",abstractLeaves:"Sculpted silk petals",eclipse:"Metallic floral frames",aurora:"Brushed champagne waves",galleryArc:"Art deco painted fan",celestial:"Celestial plaster relief",
  floralScroll:"Magnolia garden fresco",bamboo:"Bamboo grove in mist",botanical:"Tropical leaf fresco",forest:"Misty woodland panorama",mountain:"Alpine panorama",waterflow:"Waterfall silk mural",fernStencil:"Fern canopy botanical",
@@ -36,6 +38,7 @@ function landscape(x:number,y:number,kind:number){
  return v;
 }
 export function premiumRasterShade(key:PremiumRasterPattern,x:number,y:number){
+ if(isArchitecturalRaster(key))return architecturalWallShade(key,x,y);
  if(isPracticalPaintArt(key))return practicalPaintShade(key,x,y);
  let v=.5;
  switch(key){
