@@ -74,7 +74,7 @@ export async function verifyWallArtwork(page){
     await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame[aria-busy=false] canvas")?.getAttribute("data-room-sample")==="feature");
     await page.getByRole("button",{name:"Paint + design",exact:true}).click();
     assert.equal(await page.getByRole("button",{name:/Image-based premium finishes/i}).count(),0,"no duplicate image-only collection");
-    for(const [group,name] of [["Signature","Metallic floral frames"],["Nature","Tropical leaf fresco"],["Modern","Ink atelier · sweeping pigment"],["Geometry","Metallic architectural geometry"]]){
+    for(const [group,name] of [["Signature","Metallic floral frames"],["Nature","Tropical leaf fresco"],["Modern","Ink atelier · sweeping pigment"],["Geometry","Metallic architectural geometry"],["Architectural","Limestone · carved pilaster gallery"]]){
      await page.getByRole("button",{name:group,exact:true}).click();
      const card=page.getByRole("button",{name,exact:true});await card.click();
      await card.locator(".paint-texture-swatch").waitFor({state:"visible"});await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame canvas")?.getAttribute("data-wall-texture")==="ready");assert.equal(await page.getByText("How to paint this design",{exact:true}).count(),1);
