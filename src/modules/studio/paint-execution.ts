@@ -8,8 +8,8 @@ const groups:Record<Method,readonly Pattern[]>={
  "Stencil paint":["floralScroll","bamboo","fernStencil","heritage","decoFan","royalRosette","jaliMedallion","ogee","silkBotanical","imperialVine","indigoMedallion","magnoliaRepeat","moroccanFiligree","palaceFloral","japaneseKamon"],
  "Hand-painted mural":["atelierInk","atelierBrush","botanical","forest","mountain","waterflow","blossomBranch","flyingBirds","gardenTree","riverSunset","meadowBloom","lotusPond","desertDunes","oceanCliffs","citySilhouette","abstractLeaves","celestial"],
  "Decorative texture paint":["archTimber","archOnyx","atelierDrape","sunDisc","aurora","mural","modernRibbons","bands","walnutPanel","arch"],
- "Metallic accent paint":["archBronze","archDeco","atelierInlay","atelierRibbon","orbit","eclipse","galleryArc","artDecoSunburst","decoInlay"],
- "Tonal paint illusion":["archLimestone","archVault","archConcrete","atelierFold","sculptFlute","sculptWave","sculptDiamond","sculptFold","sculptReed","sculptRibbon","sculptStone","sculptPrism"]
+ "Metallic accent paint":["signatureChampagne","archBronze","archDeco","atelierInlay","atelierRibbon","orbit","eclipse","galleryArc","artDecoSunburst","decoInlay"],
+ "Tonal paint illusion":["signaturePearl","archLimestone","archVault","archConcrete","atelierFold","sculptFlute","sculptWave","sculptDiamond","sculptFold","sculptReed","sculptRibbon","sculptStone","sculptPrism"]
 };
 export function paintExecution(key:Pattern):PaintExecution|undefined{
  const method=(Object.keys(groups) as Method[]).find(m=>groups[m].includes(key));
