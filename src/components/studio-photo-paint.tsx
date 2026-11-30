@@ -310,7 +310,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  }
  function selectInterior(index:number|"all"|"new"){
   if(awaitingConfirmation){setMessage("Confirm the marked wall before switching.");return;}
-  if(index==="all"&&allInterior){return;}if(typeof index==="number"&&!allInterior&&editing===index)return;
+  if(index==="all"&&allInterior){return;}if(typeof index==="number"&&!allInterior&&(editing===index||(editing===null&&valid&&index===walls.length)))return;
   if(!allInterior&&points.length>0&&!valid){setMessage("Finish the four corners, or reset the incomplete wall before switching.");return;}
   const saved=snapshotInterior();setWalls(saved);setCloseUp(false);setShowOriginal(false);
   if(index==="all"){setPickDesignWall(false);setAllInterior(true);setInteriorWholeShade(base);setMode("paint");setEditing(null);setHistory(emptyMaskHistory());return;}
@@ -319,6 +319,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
  }
  function switchCustomSurface(outside:boolean){
   if(outside===customExterior)return;
+  setPickDesignWall(false);setPickFacadeDesign(false);
   const next=changeWallContext(snapshotInterior(),outside),selected=allInterior?0:editing??(valid?next.length-1:-1);
   setCustomExterior(outside);setWalls(next);setAllInterior(false);setCloseUp(false);setShowOriginal(false);
   const wall=selected>=0?next[selected]:undefined;
@@ -369,7 +370,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   if((scene==="facade"&&!patchMode)||!ready||interiorDetail)return;
   const el=canvas.current;if(!el)return;const r=el.getBoundingClientRect();
   const point:MaskCorner={x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
-  if(!exterior&&(valid||allInterior)){const saved=snapshotInterior(),hit=saved.findIndex(w=>wallContainsPoint(w.points,point)&&(!w.mask||wallContainsPoint(w.mask.outline.map(([x,y])=>({x,y})),point)&&!(w.mask.holes??[]).some(h=>wallContainsPoint(h.map(([x,y])=>({x,y})),point))));if(hit>=0){if(!allInterior&&((editing!==null&&hit===editing)||(editing===null&&valid&&hit===walls.length)))return;setWalls(saved);applyInteriorStyle(saved[hit],hit);if(pickDesignWall){setPattern(selectedPattern);setPatternGroup(groupForPattern(selectedPattern));setMode("design");setPickDesignWall(false);setMessage("Designing "+wallLabel(hit)+". Choose an artwork below.");}}return;}
+  if(!exterior&&(valid||allInterior)){const saved=snapshotInterior(),hit=saved.findIndex(w=>wallContainsPoint(w.points,point)&&(!w.mask||wallContainsPoint(w.mask.outline.map(([x,y])=>({x,y})),point)&&!(w.mask.holes??[]).some(h=>wallContainsPoint(h.map(([x,y])=>({x,y})),point))));if(hit>=0)selectInterior(hit);return;}
   if(points.length>=4)return;
   setHistory(prev=>addCorner(prev,point));
  }
@@ -422,7 +423,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   {ready&&scene!=="facade"&&!allInterior&&!(scene==="room"&&roomPhoto==="corner")&&<div className="paint-actions paint-wall-actions paint-compact-actions" role="group" aria-label="Wall preview actions">
       <button className="paint-quiet" type="button" disabled={!valid||originalVisible} onClick={()=>{
     const wall={points,colour:base,pattern:effectivePattern,accent,opacity,mask:currentMask};
-    setWalls(current=>commitInteriorWall(current,editing,wall));setAllInterior(false);
+    setWalls(current=>commitInteriorWall(current,editing,wall));setAllInterior(false);setPickDesignWall(false);setMode("paint");setPreset(null);
     setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setMessage("Wall kept. Mark another wall or edit a saved wall below.");
    }}>Keep wall & select another</button>
 
@@ -431,12 +432,12 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
     selectInterior(i);
    }}>Edit wall {i+1}</button>)}
    {editing!==null&&<button type="button" onClick={()=>{
-    setWalls(current=>current.filter((_,i)=>i!==editing));setEditing(null);setHistory(emptyMaskHistory());setShowOriginal(false);
+    setWalls(current=>current.filter((_,i)=>i!==editing));setEditing(null);setHistory(emptyMaskHistory());setShowOriginal(false);setPickDesignWall(false);setMode("paint");setPreset(null);
    }}>Remove this wall</button>}
 
    <button type="button" disabled={!points.length} onClick={()=>{setCloseUp(false);setHistory(undoCorner)}}>Undo corner</button>
    <button type="button" disabled={!history.redo.length} onClick={()=>setHistory(redoCorner)}>Redo corner</button>
-   <button type="button" className="paint-quiet" onClick={()=>{setAllInterior(false);setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setShowOriginal(false)}}>Reset wall selection ({points.length}/4)</button>
+   <button type="button" className="paint-quiet" onClick={()=>{setAllInterior(false);setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setShowOriginal(false);setPickDesignWall(false);setMode("paint");setPreset(null)}}>Reset wall selection ({points.length}/4)</button>
    </div></details>
   </div>}
   {showReport&&<details className="paint-more" onToggle={e=>setReportOpen(e.currentTarget.open)}><summary>Detailed Studio report</summary>{reportOpen&&<StudioPremiumTools product="colour_studio" base={base} accent={mode==="design"?renderedAccent:base} room={exterior?"Selected exterior colour":scene==="room"&&roomPhoto==="corner"&&!allInterior&&editing!==null?wallLabel(editing) :"Selected interior colour"}/>}</details>}
