@@ -314,3 +314,20 @@ html:has(.visualizer-app .paint-live-workspace){overflow-anchor:none}
 
 .visualizer-app .paint-design-target-note{min-block-size:3.5em;line-height:1.45;color:#344d40;font-size:13px;overflow-anchor:none}
 .visualizer-app .paint-design-target-note button{min-height:44px;padding:6px 12px;margin-inline-start:6px;border:1px solid #b6c5b7;border-radius:8px;background:#fff;color:#254738}
+
+/* One wall target group, compact collection navigation, stable scroll offsets. */
+.visualizer-app .paint-interior-target-note{min-block-size:2.9em;font-size:13px;line-height:1.4;margin:6px 0;color:#42574b;overflow-anchor:none}
+.visualizer-app .paint-pattern-groups{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;gap:6px;padding:4px 2px 8px}
+.visualizer-app .paint-pattern-groups button{flex:0 0 auto;min-height:44px;white-space:nowrap;font-size:12px;padding:6px 12px}
+.visualizer-app .paint-live-tools :is(button,input,select){scroll-margin-block:12px}
+.visualizer-app .interior-wall-targets{display:flex;flex-wrap:wrap;gap:6px}
+.visualizer-app .interior-wall-targets button{flex:0 1 auto;min-height:44px}
+
+/* Selection is a style update, not navigation. Reserve stable control space
+   above artwork cards, and never let browser anchoring move this workspace. */
+.visualizer-app .paint-design-target-note{min-block-size:3.5em}
+.visualizer-app .paint-selected-artwork{min-block-size:3.6em;line-height:1.35}
+.visualizer-app .facade-view-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.visualizer-app .facade-view-switch button{min-block-size:44px}
+.visualizer-app .wall-pattern-options button{scroll-margin-block:12px}
+@media(max-width:850px){.visualizer-app .paint-design-target-note{min-block-size:4.5em}.visualizer-app .paint-selected-artwork{min-block-size:4.2em}.visualizer-app .wall-pattern-options button{scroll-margin-block:12px}}

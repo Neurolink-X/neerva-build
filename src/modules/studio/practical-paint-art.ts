@@ -1,6 +1,7 @@
 import type {Pattern} from "./wall-patterns.ts";
 /** Paintable full-wall compositions, no grout, panel seams or physical tile geometry. */
 export const practicalPaintNames={
+ atelierInk:"Ink atelier · sweeping pigment",atelierContour:"Topographic gallery · fine contours",atelierFold:"Origami atelier · sculpted planes",atelierDrape:"Silk atelier · flowing drapery",atelierInlay:"Brass inlay · asymmetrical gallery",atelierBrush:"Abstract atelier · broad brushwork",atelierRibbon:"Ribbon sculpture · layered accents",atelierWeave:"Textile atelier · artisan woven bands",
  eclipse:"Metallic floral frames",layeredArches:"Layered painted arches",galleryArc:"Art deco painted fan",sunDisc:"Brushed mineral wash",
  arch:"Sculpted arch and ribbons",split:"Champagne horizon",asymmetric:"Modern diagonal colour fields",scallop:"Art deco sweeping curves",
  steppedColourBlock:"Architectural colour cascade",modernRibbons:"Golden flowing ribbons",offsetCircles:"Celestial intersecting circles",
@@ -19,6 +20,14 @@ export function practicalPaintShade(key:Key,x:number,y:number){
  const grain=.009*Math.sin(x*135+y*79)*Math.cos(y*119-x*33),wash=.024*Math.sin(x*9+y*5)+.018*Math.cos(x*17-y*9);
  let v=.56+wash;
  switch(key){
+ case "atelierInk":{const t=y-.76+.48*Math.sin(x*2.7),u=y-.95+.38*Math.sin(x*2.2);v=.27+wash+.40*g(t/.18)+.15*g(u/.13);v+=.035*Math.sin(t*160+x*38)*g(t/.22);for(let i=0;i<4;i++)v=Math.max(v,.31+.48*g((t-.025*i)/.004));break;}
+ case "atelierContour":{const z=y+.075*Math.sin(x*7+y*5)+.025*Math.cos(x*15+y*5),t=z/.067,d=Math.abs(t-Math.round(t));v=.29+wash+.49*g(d/.085)+.11*Math.sin(x*5+y*8);break;}
+ case "atelierFold":{const a=x+.70*y,b=x-.95*y;v=(a<.62?.27:b>.18?.66:.43)+wash;v+=.13*g((a-.62)/.05)-.08*g((a-.68)/.045);v=Math.max(v,.32+.52*g((a-.62)/.005),.32+.39*g((b-.18)/.006));break;}
+ case "atelierDrape":{const t=x+.07*Math.sin(y*5+x*3),f=t*8;v=.49+.24*Math.sin(f*6.283)+.07*Math.sin(f*12.566+.8)+.025*Math.sin(y*130+x*19);break;}
+ case "atelierInlay":{v=.30+wash;for(const [cx,cy,w,h] of [[.23,.50,.38,.82],[.705,.275,.49,.37],[.705,.705,.49,.41]]){const d=rectLine(x,y,cx,cy,w,h);v=Math.max(v,.31+.53*g(d/.005));if(Math.abs(x-cx)<w/2&&Math.abs(y-cy)<h/2)v=Math.max(v,.40+.18*(x-cx+w/2)/w);}for(const xx of [.075,.115,.155])v=Math.max(v,.32+.48*g((x-xx)/.004)*g((y-.5)/.42));v=Math.max(v,.32+.51*g(line(x,y,.49,.42,.92,.13)/.005),.32+.48*g(line(x,y,.49,.54,.92,.87)/.005));break;}
+ case "atelierBrush":{v=.29+wash;for(let i=0;i<6;i++){const cx=.14+i*.148,cy=.28+.19*Math.sin(i*2.3),u=x-cx+.27*(y-cy),w=y-cy;v=Math.max(v,.32+(.26+.06*(i%3))*g(u/.085)*g(w/.26)*(1+.08*Math.sin(u*145+w*17)));}const t=y-.78+.13*Math.sin(x*8);v=Math.max(v,.31+.42*g(t/.09)+.035*Math.sin(t*180+x*21)*g(t/.14));break;}
+ case "atelierRibbon":{v=.29+wash;for(let i=0;i<5;i++){const t=y-.13-i*.17-.09*Math.sin(x*7+i*.72);v=Math.max(v,.31+.33*g((t-.022)/.036),.31+.54*g(t/.005),.31+.29*g((t-.05)/.008));}break;}
+ case "atelierWeave":{const u=x*10-Math.floor(x*10),w=y*8-Math.floor(y*8),over=(Math.floor(x*10)+Math.floor(y*8))%2===0;v=.30+wash;if(u<.52||w<.48){const t=over?u:w;v=.45+.22*Math.sin(Math.PI*Math.min(1,t*2))+.025*Math.sin((over?y:x)*310);}v=Math.max(v,.31+.43*g((u-.52)/.035),.31+.38*g((w-.48)/.04));break;}
  case "eclipse":{
   v=.31+wash;
   for(const [cx,cy,w,h] of [[.19,.19,.19,.25],[.51,.35,.16,.23],[.81,.18,.19,.25],[.23,.69,.18,.25],[.74,.73,.22,.27],[.87,.82,.16,.20]])v=Math.max(v,.30+.54*g(rectLine(x,y,cx,cy,w,h)/.0055));

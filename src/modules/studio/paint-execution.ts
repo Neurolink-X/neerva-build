@@ -4,12 +4,12 @@ import {isFeatureWall} from "./wall-design-guide.ts";
 type Method="Masking-tape paint"|"Stencil paint"|"Hand-painted mural"|"Decorative texture paint"|"Metallic accent paint"|"Tonal paint illusion";
 export type PaintExecution={method:Method;difficulty:"Easy"|"Moderate"|"Specialist";finish:string;maintenance:string;coverage:string;execution:string};
 const groups:Record<Method,readonly Pattern[]>={
- "Masking-tape paint":["split","asymmetric","scallop","steppedColourBlock","offsetCircles","facets","grid","diagonal","panels","herringbone","hexGrid","angularWeave","diamonds","inset","layeredArches","atelierPanel","regencyPanel","palazzoPanel","artHotelPanel","contemporaryPanel","grandSalon","archGallery"],
+ "Masking-tape paint":["atelierContour","atelierWeave","split","asymmetric","scallop","steppedColourBlock","offsetCircles","facets","grid","diagonal","panels","herringbone","hexGrid","angularWeave","diamonds","inset","layeredArches","atelierPanel","regencyPanel","palazzoPanel","artHotelPanel","contemporaryPanel","grandSalon","archGallery"],
  "Stencil paint":["floralScroll","bamboo","fernStencil","heritage","decoFan","royalRosette","jaliMedallion","ogee","silkBotanical","imperialVine","indigoMedallion","magnoliaRepeat","moroccanFiligree","palaceFloral","japaneseKamon"],
- "Hand-painted mural":["botanical","forest","mountain","waterflow","blossomBranch","flyingBirds","gardenTree","riverSunset","meadowBloom","lotusPond","desertDunes","oceanCliffs","citySilhouette","abstractLeaves","celestial"],
- "Decorative texture paint":["sunDisc","aurora","mural","modernRibbons","bands","walnutPanel","arch"],
- "Metallic accent paint":["orbit","eclipse","galleryArc","artDecoSunburst","decoInlay"],
- "Tonal paint illusion":["sculptFlute","sculptWave","sculptDiamond","sculptFold","sculptReed","sculptRibbon","sculptStone","sculptPrism"]
+ "Hand-painted mural":["atelierInk","atelierBrush","botanical","forest","mountain","waterflow","blossomBranch","flyingBirds","gardenTree","riverSunset","meadowBloom","lotusPond","desertDunes","oceanCliffs","citySilhouette","abstractLeaves","celestial"],
+ "Decorative texture paint":["atelierDrape","sunDisc","aurora","mural","modernRibbons","bands","walnutPanel","arch"],
+ "Metallic accent paint":["atelierInlay","atelierRibbon","orbit","eclipse","galleryArc","artDecoSunburst","decoInlay"],
+ "Tonal paint illusion":["atelierFold","sculptFlute","sculptWave","sculptDiamond","sculptFold","sculptReed","sculptRibbon","sculptStone","sculptPrism"]
 };
 export function paintExecution(key:Pattern):PaintExecution|undefined{
  const method=(Object.keys(groups) as Method[]).find(m=>groups[m].includes(key));

@@ -170,3 +170,15 @@
 @media(max-width:340px){.catalog-toolbar{grid-template-columns:minmax(0,1fr)}.catalog-toolbar .catalog-search{grid-column:auto}.order-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
 
 .neerva-shortlist{max-width:1120px;margin:18px auto;padding:clamp(14px,3vw,24px);border:1px solid #d4dfd2;background:#f8faf6;border-radius:14px;color:#254738;min-width:0}.neerva-shortlist-head,.neerva-shortlist-action{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.neerva-shortlist-head{justify-content:space-between}.neerva-shortlist h2,.neerva-shortlist h3{margin:8px 0}.neerva-shortlist p{margin:4px 0 12px;line-height:1.5}.neerva-shortlist ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}.neerva-shortlist li{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:8px;padding:10px;background:white;border:1px solid #d4dfd2;border-radius:8px;overflow-wrap:anywhere}.neerva-shortlist li a{min-width:0;line-height:1.4}.neerva-shortlist li button{flex:none;min-height:44px}.neerva-shortlist-action{margin-block:12px}.neerva-shortlist-action small{flex-basis:100%}.neerva-journey-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:8px;margin-block:12px}.neerva-journey-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px;border:1px solid #d4dfd2;border-radius:8px;overflow-wrap:anywhere}.nbh>.neerva-shortlist{margin-inline:auto;width:calc(100% - 32px);box-sizing:border-box}@media(max-width:480px){.neerva-shortlist-action .button{max-width:100%;white-space:normal}.neerva-journey-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact material references: keep real photos, product specs and cart actions. */
+.catalog-page .product-grid .product-card-art{min-height:0;height:clamp(110px,19vw,180px);aspect-ratio:auto;overflow:hidden}
+.catalog-page .product-grid .product-card-art .catalog-media-frame{height:100%;min-height:0;max-height:100%;aspect-ratio:auto}
+.catalog-page .product-grid .product-card-copy{padding:10px 12px;gap:6px}
+.catalog-page .product-grid .product-card-copy h2{font-size:clamp(.9rem,2.3vw,1.05rem);line-height:1.3;margin-block:4px}
+.catalog-page .product-grid .product-card-foot{gap:6px;flex-wrap:wrap;margin-block:4px}
+.catalog-page .product-grid .catalog-spec-chips{gap:4px;margin-block:4px}
+.catalog-page .product-grid .product-brand-identity small{font-size:11px;line-height:1.3}
+.catalog-page .product-grid .nb-shop-add{min-height:44px}
+@media(max-width:520px){.catalog-page .product-grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-page .product-grid .product-card-art{height:112px}.catalog-page .product-grid .product-card-copy{padding:8px}.catalog-page .product-grid .catalog-variant-links{gap:4px}.catalog-page .product-grid .product-card-foot>a{font-size:12px}}
+@media(max-width:340px){.catalog-page .product-grid{grid-template-columns:1fr}}
