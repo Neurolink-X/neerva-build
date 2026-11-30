@@ -34,7 +34,7 @@ const roomPhotos={corner:cornerRoomAsset.src,feature:"/images/studio/paint-room.
 type RoomPhoto=keyof typeof roomPhotos;
 const roomMask:PhotoMask={outline:[[40,34],[373,37],[373,215],[361,215],[360,188],[354,177],[345,174],[326,175],[332,164],[295,164],[290,169],[151,168],[145,162],[125,164],[95,161],[99,177],[85,178],[72,181],[66,188],[65,215],[40,215]].map(([x,y])=>[x/420,y/280])};
 type Wall=InteriorWall;
-const fullArtwork=(pattern:Pattern)=>isPracticalPaintArt(pattern)||(["Murals","Nature","Signature","Modern","Geometry"] as const).some(group=>(patternGroups[group] as readonly Pattern[]).includes(pattern));
+const fullArtwork=(pattern:Pattern)=>isPracticalPaintArt(pattern)||(["Murals","Nature","Signature","Modern","Geometry","Architectural"] as const).some(group=>(patternGroups[group] as readonly Pattern[]).includes(pattern));
 function drawWall(ctx:CanvasRenderingContext2D,wall:Wall,w:number,h:number,tinted?:HTMLCanvasElement,patternSurface?:HTMLCanvasElement,accentTint?:HTMLCanvasElement,sourceLuma?:Uint8Array|null,texture?:HTMLCanvasElement,flat=false){
  const corners=wall.points.map(p=>({x:p.x*w,y:p.y*h}));
  ctx.save();
