@@ -131,6 +131,20 @@ export async function verifyWallArtwork(page){
     const both=await canvas.evaluate(c=>c.toDataURL());await page.getByRole("button",{name:"All walls",exact:true}).click();assert.equal(await canvas.evaluate(c=>c.toDataURL()),both);
     assert.equal(await page.getByRole("button",{name:"Wall Detail",exact:true}).isDisabled(),true);
     await page.getByRole("button",{name:"Wall 2",exact:true}).click();assert.equal(await page.getByRole("button",{name:"Plain paint",exact:true}).getAttribute("aria-pressed"),"true");
+    for(let i=0;i<2;i++){
+      await page.getByRole("button",{name:"Wall 1",exact:true}).click();
+      assert.equal(await page.getByRole("button",{name:"Fine hexagonal linework",exact:true}).getAttribute("aria-pressed"),"true");
+      await page.getByRole("button",{name:"All walls",exact:true}).click();
+      assert.equal(await page.getByRole("button",{name:"Plain paint",exact:true}).getAttribute("aria-pressed"),"true");
+      assert.equal(await page.locator(".wall-pattern-options").count(),0);
+      await page.getByRole("button",{name:"Paint + design",exact:true}).click();
+      await page.getByRole("button",{name:"Plain paint",exact:true}).click();
+      await canvas.scrollIntoViewIfNeeded();const hit=await canvas.boundingBox();
+      await canvas.click({position:{x:hit.width*.75,y:hit.height*.45}});
+      assert.equal(await page.getByRole("button",{name:"Wall 2",exact:true}).getAttribute("aria-pressed"),"true");
+      assert.equal(await page.getByRole("button",{name:"Plain paint",exact:true}).getAttribute("aria-pressed"),"true","cancelled design intent must not repaint the other wall");
+      assert.equal(await page.locator(".wall-pattern-options").count(),0);
+    }
     await page.getByRole("button",{name:"All walls",exact:true}).click();await page.getByRole("button",{name:"Select #b6c7a3",exact:true}).click();
     await page.getByRole("radio",{name:"Exterior wall",exact:true}).check();
     assert.equal(await page.getByRole("button",{name:"Plain paint",exact:true}).getAttribute("aria-pressed"),"true");
