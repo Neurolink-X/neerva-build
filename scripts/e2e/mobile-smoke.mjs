@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
-import {verifyColourStudio} from "./wall-art-regression.mjs";
+import {verifyColourStudio,verifyArtworkTouch} from "./wall-art-regression.mjs";
 import {assessPerformance,resourceSummary} from "./performance-budget.mjs";
 import {verifyInvalidPhotoUpload} from "./photo-upload-regression.mjs";
 const base=process.env.SMOKE_BASE_URL||"http://127.0.0.1:3000";
@@ -1191,6 +1191,7 @@ async function main(){
     assert.equal(await page.getByLabel("Planned budget (₹)").inputValue(),"500000","local budget survives reload");
     assert.equal(await page.getByRole("link",{name:/Prepare material request/}).getAttribute("href"),"/quotes","project connects to existing guarded quote workflow");
     await verifyColourStudio(page,base);
+    await verifyArtworkTouch(browser,base);
     // Tested road-correct 18x50 PlanModel: one source for geometry, 3D and paint quantities.
     // A gallery deep link must choose the SAME plan for both 2D geometry and 3D.
     await page.goto(base+"/design-studio/portfolio?width=18&depth=50&road=N&floors=2&bedrooms=3&parking=true&option=5",{waitUntil:"load"});
