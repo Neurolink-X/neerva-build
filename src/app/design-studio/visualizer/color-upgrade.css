@@ -348,3 +348,16 @@ html:has(.visualizer-app .paint-live-workspace){scroll-behavior:auto!important}
 .neerva-artwork-live-dock-label{display:flex;justify-content:space-between;gap:6px;font:650 11px/1.4 system-ui,sans-serif;padding:2px 4px 5px}
 .neerva-artwork-live-dock canvas{display:block;width:100%;height:auto;max-height:24dvh;object-fit:contain;border-radius:6px;background:#f4f4ef}
 @media(max-height:480px){.neerva-artwork-live-dock{width:clamp(125px,30vw,220px)}.neerva-artwork-live-dock canvas{max-height:25dvh}}
+
+/* Exterior controls: two priority actions, one accessible selector for every
+   marked surface. No artificially reserved note height or wrapping chip wall. */
+.visualizer-app .paint-facade-controls{margin:8px 0;min-width:0;overflow-anchor:none}
+.visualizer-app .paint-facade-controls .paint-design-target-note{min-block-size:0;margin:4px 0 8px;line-height:1.4;font-size:13px}
+.visualizer-app .paint-facade-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;padding:0;margin:0;align-items:stretch;scroll-snap-type:none}
+.visualizer-app .paint-facade-targets button{grid-column:auto;min-height:44px;width:100%;white-space:normal;font-size:13px;padding:6px 8px;line-height:1.25;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;overflow-wrap:anywhere;touch-action:manipulation}
+.visualizer-app .paint-facade-targets button small{font-size:10px;line-height:1.2;color:inherit;opacity:.85}
+.visualizer-app .paint-facade-targets button:nth-child(3){grid-column:1/-1}
+.visualizer-app .paint-facade-area-select{grid-column:1/-1;display:grid;gap:4px;margin:0;font-size:12px;font-weight:650;color:#40584a;min-width:0}
+.visualizer-app .paint-facade-area-select select{min-width:0;width:100%;min-height:44px;box-sizing:border-box;border:1px solid #b6c5b7;border-radius:9px;background:#f5f8f3;color:#263e32;padding:6px 10px;font:inherit;font-size:14px}
+.visualizer-app .paint-facade-controls+.paint-preview-status{margin:6px 0;font-size:12px;line-height:1.4;min-block-size:0}
+@media(max-width:330px){.visualizer-app .paint-facade-targets{grid-template-columns:minmax(0,1fr)}}
