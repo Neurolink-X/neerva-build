@@ -77,7 +77,7 @@ export async function verifyWallArtwork(page){
     await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame[aria-busy=false] canvas")?.getAttribute("data-room-sample")==="feature");
     await page.getByRole("button",{name:"Paint + design",exact:true}).click();
     assert.equal(await page.getByRole("button",{name:/Image-based premium finishes/i}).count(),0,"no duplicate image-only collection");
-    for(const [group,name] of [["Signature","Metallic floral frames"],["Nature","Tropical leaf fresco"],["Modern","Ink atelier · sweeping pigment"],["Geometry","Metallic architectural geometry"],["Architectural","Limestone · carved pilaster gallery"]]){
+    for(const [group,name] of [["Signature","Pearl travertine · sculpted stone"],["Signature","Champagne · sculpted metallic inlay"],["Signature","Metallic floral frames"],["Nature","Tropical leaf fresco"],["Modern","Ink atelier · sweeping pigment"],["Geometry","Metallic architectural geometry"],["Architectural","Limestone · carved pilaster gallery"]]){
      await page.getByRole("button",{name:group,exact:true}).click();
      const card=page.getByRole("button",{name,exact:true});await card.click();
      await card.locator(".paint-texture-swatch").waitFor({state:"visible"});await page.waitForFunction(()=>document.querySelector(".paint-canvas-frame canvas")?.getAttribute("data-wall-texture")==="ready");assert.equal(await page.getByText("How to paint this design",{exact:true}).count(),1);
@@ -277,7 +277,7 @@ export async function verifyArtworkTouch(browser,base){
       assert.equal(await tp.getByRole("button",{name:"All walls",exact:true}).getAttribute("aria-pressed"),"true");
       await tp.getByRole("group",{name:"Choose which wall gets the design"}).getByRole("button",{name:"Sofa wall",exact:true}).tap();
       assert.equal(await tp.getByRole("button",{name:"Sofa wall",exact:true}).getAttribute("aria-pressed"),"true");
-      for(const [group,name] of [["Signature","Luxury orbit rings"],["Architectural","Limestone · carved pilaster gallery"],["Architectural","Walnut · fluted joinery illusion"],["Modern","Ink atelier · sweeping pigment"]]){
+      for(const [group,name] of [["Signature","Luxury orbit rings"],["Signature","Pearl travertine · sculpted stone"],["Signature","Champagne · sculpted metallic inlay"],["Architectural","Limestone · carved pilaster gallery"],["Architectural","Walnut · fluted joinery illusion"],["Modern","Ink atelier · sweeping pigment"]]){
         await tp.getByRole("button",{name:group,exact:true}).tap();
         const card=tp.getByRole("button",{name,exact:true});
         await card.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
@@ -287,6 +287,9 @@ export async function verifyArtworkTouch(browser,base){
         await tp.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
         await tp.waitForFunction(({name,old})=>{const c=document.querySelector(".paint-canvas-frame canvas"),b=[...document.querySelectorAll(".wall-pattern-options button")].find(e=>e.textContent?.includes(name));return b?.getAttribute("aria-pressed")==="true"&&c?.toDataURL()!==old},{name,old});
         await tp.waitForFunction(()=>document.querySelector(".paint-canvas-frame canvas")?.getAttribute("data-wall-texture")!=="loading");
+        const dock=tp.locator(".neerva-artwork-live-dock canvas");await dock.waitFor({state:"visible"});
+        await tp.waitForFunction(()=>{const a=document.querySelector(".paint-canvas-frame canvas"),b=document.querySelector(".neerva-artwork-live-dock canvas");if(!a||!b||!b.width||!b.height)return false;const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(a,0,0,c.width,c.height);return c.toDataURL()===b.toDataURL();});
+        assert.ok(await dock.evaluate(c=>{const r=c.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;}),"live preview stays within the mobile viewport");
         await tp.waitForTimeout(750);
         assert.ok(Math.abs(await tp.evaluate(()=>window.scrollY)-y)<=4,"touch artwork selection must preserve scroll position: "+name);
       }
