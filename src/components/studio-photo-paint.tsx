@@ -313,7 +313,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   if(index==="all"&&allInterior){return;}if(typeof index==="number"&&!allInterior&&editing===index)return;
   if(!allInterior&&points.length>0&&!valid){setMessage("Finish the four corners, or reset the incomplete wall before switching.");return;}
   const saved=snapshotInterior();setWalls(saved);setCloseUp(false);setShowOriginal(false);
-  if(index==="all"){setPickDesignWall(mode==="design");setAllInterior(true);setInteriorWholeShade(base);setMode("paint");setEditing(null);setHistory(emptyMaskHistory());return;}
+  if(index==="all"){setPickDesignWall(false);setAllInterior(true);setInteriorWholeShade(base);setMode("paint");setEditing(null);setHistory(emptyMaskHistory());return;}
   if(index==="new"){setPickDesignWall(false);setAllInterior(false);setEditing(null);setHistory(emptyMaskHistory());setMode("paint");setMessage("Mark four corners of the next visible wall, avoiding openings.");return;}
   if(saved[index]){applyInteriorStyle(saved[index],index);if(pickDesignWall){setPattern(selectedPattern);setPatternGroup(groupForPattern(selectedPattern));setMode("design");setPickDesignWall(false);setMessage("Designing "+wallLabel(index)+". Choose an artwork below.");}}
  }
