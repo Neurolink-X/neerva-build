@@ -423,7 +423,7 @@ export function StudioPhotoPaint({colour,onColourChange,colourControls,showRepor
   {ready&&scene!=="facade"&&!allInterior&&!(scene==="room"&&roomPhoto==="corner")&&<div className="paint-actions paint-wall-actions paint-compact-actions" role="group" aria-label="Wall preview actions">
       <button className="paint-quiet" type="button" disabled={!valid||originalVisible} onClick={()=>{
     const wall={points,colour:base,pattern:effectivePattern,accent,opacity,mask:currentMask};
-    setWalls(current=>commitInteriorWall(current,editing,wall));setAllInterior(false);setPickDesignWall(false);setMode("paint");setPreset(null);
+    setWalls(current=>commitInteriorWall(current,editing,wall));setAllInterior(false);setPickDesignWall(false);setPreset(null);
     setCloseUp(false);setHistory(emptyMaskHistory());setEditing(null);setMessage("Wall kept. Mark another wall or edit a saved wall below.");
    }}>Keep wall & select another</button>
 
