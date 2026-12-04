@@ -9,7 +9,7 @@ import {assessPerformance,resourceSummary} from "./performance-budget.mjs";
 import {verifyInvalidPhotoUpload} from "./photo-upload-regression.mjs";
 const base=process.env.SMOKE_BASE_URL||"http://127.0.0.1:3000";
 const views=[{w:360,h:800},{w:390,h:844},{w:430,h:932},{w:768,h:1024},{w:1440,h:900}];
-const routes=["/","/room-lab","/build-iq","/inspiration","/design-studio","/design-studio/library","/design-studio/fit","/design-studio/visualizer","/design-studio/workbench","/design-studio/road-planner","/design-studio/portfolio","/design-studio/buildings","/materials","/checkout","/account/orders","/basket","/quotes","/learn/property-guide","/learn/future-homes","/install","/account","/account/addresses","/account/dealer","/terms","/returns","/studio-pricing","/learn","/admin","/admin/orders","/admin/rfqs","/admin/fulfilment","/admin/catalog","/admin/pricing","/admin/marketing","/admin/dealers","/admin/studio-settings","/admin/studio-payments","/admin/studio","/admin/users","/admin/system-health","/admin/audit","/admin/account-recovery","/dealer/dashboard","/dealer/inventory","/dealer/quotes","/dealer/orders"];
+const routes=["/","/room-lab","/build-iq","/inspiration","/design-studio","/design-studio/library","/design-studio/fit","/design-studio/visualizer","/design-studio/workbench","/design-studio/road-planner","/design-studio/portfolio","/design-studio/buildings","/materials","/checkout","/account/orders","/basket","/quotes","/learn/property-guide","/learn/future-homes","/install","/account","/account/addresses","/account/dealer","/terms","/returns","/studio-pricing","/learn","/admin","/admin/appearance","/admin/orders","/admin/rfqs","/admin/fulfilment","/admin/catalog","/admin/pricing","/admin/marketing","/admin/dealers","/admin/studio-settings","/admin/studio-payments","/admin/studio","/admin/users","/admin/system-health","/admin/audit","/admin/account-recovery","/dealer/dashboard","/dealer/inventory","/dealer/quotes","/dealer/orders"];
 async function main(){
  fs.mkdirSync("test-results/mobile",{recursive:true});
  const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
@@ -29,6 +29,23 @@ async function main(){
     assert.deepEqual(malformed,[],route+" SSR SVG titles must contain exactly one nonempty text node");
    }
   }finally{await noJs.close()}
+  // Search history must never occupy the idle storefront.
+  const searchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try{
+   await searchContext.addInitScript(()=>{localStorage.setItem("neerva-home-search-v1",JSON.stringify(["Brick","Cement"]));localStorage.setItem("neerva-home-lang","en")});
+   const page=await searchContext.newPage();await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+   const input=page.locator(".nbh-search input"),history=page.locator(".nbh-recent");
+   await input.waitFor({state:"visible"});assert.equal(await history.count(),0);
+   await input.click();await history.getByRole("button",{name:"Brick",exact:true}).waitFor({state:"visible"});
+   await input.press("Escape");await history.waitFor({state:"detached"});
+   await input.click();await history.waitFor({state:"visible"});
+   await page.locator(".nbh-hero h1").click();await history.waitFor({state:"detached"});
+   await input.click();await history.getByRole("button",{name:"Brick",exact:true}).click();
+   assert.equal(await input.inputValue(),"Brick");await history.waitFor({state:"detached"});
+   await input.fill("");await history.getByRole("button",{name:"Clear history",exact:true}).click();
+   assert.equal(await page.evaluate(()=>localStorage.getItem("neerva-home-search-v1")),null);
+   await history.waitFor({state:"detached"});
+  }finally{await searchContext.close()}
   // Exercise every commercial purpose.
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const ctx=await browser.newContext({viewport});
