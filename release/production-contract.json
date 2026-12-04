@@ -154,7 +154,10 @@
     "supabase/migrations/20261124113117_neerva_operations_incident_recovery_and_dealer_roles.sql",
     "src/modules/http/bounded-fetch.ts",
     "src/modules/http/bounded-fetch.test.ts",
-    "supabase/migrations/20261204134000_role_scoped_platform_access.sql"
+    "supabase/migrations/20261204134000_role_scoped_platform_access.sql",
+    "supabase/migrations/20261204142600_material_cases_inventory_forecast.sql",
+    "src/app/api/order-cases/route.ts",
+    "src/app/api/inventory-forecast/route.ts"
   ],
   "protectedGitBlobs": {
     "src/app/api/orders/route.ts": "40b549fababc46f919ce6d6eeb82a81563806866",
@@ -194,7 +197,10 @@
     "src/app/api/dealer/overview/route.ts": "8feb471091607867e348377a5fa563e6ae043288",
     "src/modules/http/bounded-fetch.ts": "94f70b374a2a046fa3c5536ba602318c0f527efe",
     "src/modules/identity/admin-scope.ts": "64eec9a2456703338a0025b0237bbd66964cb224",
-    "supabase/migrations/20261204134000_role_scoped_platform_access.sql": "17c57ef90ad3da656c92f512b30880d640e09fa6"
+    "supabase/migrations/20261204134000_role_scoped_platform_access.sql": "17c57ef90ad3da656c92f512b30880d640e09fa6",
+    "supabase/migrations/20261204142600_material_cases_inventory_forecast.sql": "7f8720c0e04406e723893f2773045313912e8d0d",
+    "src/app/api/order-cases/route.ts": "c8876d12297b71cdfdb434cdb8022f47b98963bc",
+    "src/app/api/inventory-forecast/route.ts": "ecceb6251b53169cf5f2fab91a3bb060152a2044"
   },
   "reviewedProtectedChanges20261124": [
     {
@@ -315,5 +321,8 @@
   "reviewedActionCentre20261204": {
     "scope": "Existing role-scoped reads only, no new permissions or automatic price changes. Price history reads existing audit records. Age flags use created_at, not promised delivery deadline.",
     "validation": "Latest isolated tests required before merge."
+  },
+  "reviewedMaterialCasesForecast20261204": {
+    "scope": "Separate case ledger, role and tenant checked RPCs, optimistic case version, no automatic refunds or stock changes. Forecast uses consumed verified stock holds and delivered order snapshots. New additive migration requires isolated verification before production."
   }
 }
