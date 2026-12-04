@@ -29,3 +29,8 @@ html[data-brand-theme="custom"] footer.unified-footer .unified-footer-actions a:
 .brand-theme-preview>div{display:flex;gap:8px;flex-wrap:wrap}
 .brand-theme-preview>div>span{padding:12px;color:white;border-radius:8px;font-weight:700}
 .nbh-recent button{min-height:44px}
+
+html[data-brand-theme="custom"] .nbh-mobile-shop-nav a{color:var(--brand-primary)}
+html[data-brand-theme="custom"] .nbh-mobile-shop-nav a[aria-current="page"]{background:color-mix(in srgb,var(--brand-primary) 10%,white);color:var(--brand-primary)}
+html[data-brand-theme="custom"] :is(.nb-shop-add,.nb-shop-stepper){border-color:var(--brand-primary);color:var(--brand-primary);background:color-mix(in srgb,var(--brand-primary) 5%,white)}
+html[data-brand-theme="custom"] .nbh :is(.nbh-category-cart-product,.nbh-mobile-shop-nav a):focus-visible{outline-color:var(--brand-accent)}
