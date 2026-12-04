@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect,useMemo,useState,type FormEvent,type ReactNode} from "react";
+import {useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from "react";
 import Image from "next/image";
 import Link from "@/components/intent-link";
 import {useShopCart} from "@/components/shop-cart";
@@ -98,6 +98,10 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
  const cart=useShopCart();
  const [lang,setLang]=useState<Language>("en");
  const [query,setQuery]=useState(""),[recent,setRecent]=useState<string[]>([]);
+ const [searchActive,setSearchActive]=useState(false);
+ const searchRoot=useRef<HTMLDivElement>(null);
+ useEffect(()=>{function closeOutside(e:PointerEvent){if(e.target instanceof Node&&!searchRoot.current?.contains(e.target))setSearchActive(false)}document.addEventListener("pointerdown",closeOutside);return()=>document.removeEventListener("pointerdown",closeOutside)},[]);
+ function clearRecent(){setRecent([]);try{localStorage.removeItem("neerva-home-search-v1")}catch{/* Optional history */}}
  const [quoteCategory,setQuoteCategory]=useState<MaterialCategory>("cement"),[quoteUnit,setQuoteUnit]=useState<MaterialQuantityUnit>("bag"),[quoteMaterial,setQuoteMaterial]=useState("");
  const [plot,setPlot]=useState("18x50");
  const [homeStep,setHomeStep]=useState<1|2>(1),[homeBedrooms,setHomeBedrooms]=useState(""),[homeParking,setHomeParking]=useState("");
@@ -114,9 +118,9 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
  const roomValid=["1","2","3","4","5","6"].includes(homeBedrooms)&&["true","false"].includes(homeParking);
  const t=copy[lang];
  const suggestions=useMemo(()=>query.trim()?items.filter(item=>(item.en+" "+item.hi+" "+item.description).toLowerCase().includes(query.toLowerCase())).slice(0,4):[],[query]);
- useEffect(()=>{const id=window.setTimeout(()=>{try{const l=localStorage.getItem("neerva-home-lang");if(l==="en"||l==="hi")setLang(l);const r=JSON.parse(localStorage.getItem("neerva-home-search-v1")||"[]");if(Array.isArray(r))setRecent(r.filter((x):x is string=>typeof x==="string"&&x.length<65).slice(0,4));}catch{/* Private browsing: state remains in memory. */}},0);return()=>clearTimeout(id)},[]);
+ useEffect(()=>{const id=window.setTimeout(()=>{try{const l=localStorage.getItem("neerva-home-lang");if(l==="en"||l==="hi")setLang(l);const r=JSON.parse(localStorage.getItem("neerva-home-search-v1")||"[]");if(Array.isArray(r))setRecent(r.filter((x):x is string=>typeof x==="string"&&x.trim().length>0&&x.length<=80).slice(0,4));}catch{/* Private browsing: state remains in memory. */}},0);return()=>clearTimeout(id)},[]);
  function language(){const next=lang==="en"?"hi":"en";setLang(next);try{localStorage.setItem("neerva-home-lang",next)}catch{/* Language still changes for this session */}}
- function submitSearch(event:FormEvent<HTMLFormElement>){const trimmed=query.trim();if(!trimmed){event.preventDefault();return;}const next=[trimmed,...recent.filter(x=>x.toLowerCase()!==trimmed.toLowerCase())].slice(0,4);setRecent(next);try{localStorage.setItem("neerva-home-search-v1",JSON.stringify(next))}catch{/* Optional search history */}}
+ function submitSearch(event:FormEvent<HTMLFormElement>){const trimmed=query.trim();if(!trimmed){event.preventDefault();return;}setSearchActive(false);const next=[trimmed,...recent.filter(x=>x.toLowerCase()!==trimmed.toLowerCase())].slice(0,4);setRecent(next);try{localStorage.setItem("neerva-home-search-v1",JSON.stringify(next))}catch{/* Optional search history */}}
  return <main className="nbh" id="top">
   <div className="nbh-ribbon"><span>{lang==="hi"?"हर घर मजबूत · विकसित भारत का सपना":"ONE DREAM. MANY HOMES. STRONGER INDIA."}</span><span>{lang==="hi"?"देशभर के बिल्डर्स के लिए":"Made for India’s builders"}</span></div>
   <header className="nbh-header">
@@ -128,9 +132,9 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
     <button className="nbh-language" type="button" onClick={language}>{t.langButton}</button>
    </div>
   </header>
-  <div className="nbh-shop-search">    <form className="nbh-search" action="/materials" method="get" onSubmit={submitSearch} role="search"><Icon name="search"/><input aria-label={t.search} name="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.searchHint} maxLength={80}/><button type="submit">{t.searchGo}</button></form>
-{suggestions.length>0?<div className="nbh-suggestions" aria-label="Search suggestions">{suggestions.map(item=><Link key={item.id} href={item.href} prefetch={false} data-intent-prefetch="">{lang==="hi"?item.hi:item.en}<Icon name="arrow"/></Link>)}</div>:null}
-    {recent.length>0&&<div className="nbh-recent"><small>{t.recent}</small>{recent.map(x=><button key={x} onClick={()=>setQuery(x)}>{x}</button>)}</div>}</div>
+  <div ref={searchRoot} className="nbh-shop-search" onFocus={()=>setSearchActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setSearchActive(false)}} onKeyDown={e=>{if(e.key==="Escape"){setSearchActive(false);e.preventDefault()}}}>    <form className="nbh-search" action="/materials" method="get" onSubmit={submitSearch} role="search"><Icon name="search"/><input aria-label={t.search} name="search" value={query} onChange={e=>{setQuery(e.target.value);setSearchActive(true)}} onClick={()=>setSearchActive(true)} placeholder={t.searchHint} maxLength={80}/><button type="submit">{t.searchGo}</button></form>
+{searchActive&&suggestions.length>0?<div className="nbh-suggestions" aria-label="Search suggestions">{suggestions.map(item=><Link key={item.id} href={item.href} prefetch={false} data-intent-prefetch="">{lang==="hi"?item.hi:item.en}<Icon name="arrow"/></Link>)}</div>:null}
+    {searchActive&&!query.trim()&&recent.length>0&&<div className="nbh-recent"><small>{t.recent}</small>{recent.map(x=><button type="button" key={x} onMouseDown={e=>e.preventDefault()} onClick={e=>{const input=e.currentTarget.closest(".nbh-shop-search")?.querySelector("input");input?.focus();setQuery(x);setSearchActive(true)}}>{x}</button>)}<button type="button" onClick={clearRecent}>{lang==="hi"?"हटाएं":"Clear history"}</button></div>}</div>
   <section className="nbh-hero" aria-labelledby="nbh-h1">
    <div className="nbh-hero-copy">
     <p className="nbh-eyebrow"><span className="nbh-dot"/> {t.eyebrow}</p>
