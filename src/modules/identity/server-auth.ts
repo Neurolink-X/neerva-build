@@ -1,3 +1,4 @@
+import {canUseAdminApi,type AdminScope} from "./admin-scope";
 import {boundedFetch} from "@/modules/http/bounded-fetch";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
 import {authFailureStatus} from "@/modules/identity/auth-failure";
@@ -24,14 +25,15 @@ export async function requireAuth(request:Request):Promise<AuthResult|Response>{
    return{client,userId:data.user.id};
  }catch{return failure("Authentication service is currently unavailable.",503)}
 }
-export async function requireAdmin(request:Request):Promise<AuthResult|Response>{
+export async function requireAdmin(request:Request):Promise<(AuthResult&{scope:AdminScope})|Response>{
  const auth=await requireAuth(request);
  if(auth instanceof Response)return auth;
  try{
-   const {data,error}=await auth.client.rpc("has_platform_role",{p_roles:["admin","super_admin"]});
-   if(error)return failure("Permission service is temporarily unavailable.",503);
-   if(data!==true)return failure("Administrator access required.",403);
-   return auth;
+   const [owner,staff]=await Promise.all([auth.client.rpc("has_platform_role",{p_roles:["super_admin"]}),auth.client.rpc("has_platform_role",{p_roles:["admin"]})]);
+   if(owner.error||staff.error)return failure("Permission service is temporarily unavailable.",503);
+   const scope=owner.data===true?"super_admin":staff.data===true?"admin":null;
+   if(!scope||!canUseAdminApi(scope,new URL(request.url).pathname))return failure("This operation requires higher permissions.",403);
+   return {...auth,scope};
  }catch{return failure("Permission service is temporarily unavailable.",503)}
 }
 export async function requireDealer(request:Request):Promise<(AuthResult&{tenantIds:string[]})|Response>{
