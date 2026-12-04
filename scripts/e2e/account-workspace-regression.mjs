@@ -88,6 +88,13 @@ export async function verifyAccountWorkspace(browser,base){
   await customer.locator(".naccount-profile").waitFor({timeout:30000});
   await customer.getByRole("link",{name:"Continue shopping",exact:true}).click();
   await customer.waitForURL(u=>u.pathname==="/");
+  await customer.locator(".nbh-search input").fill("cement");
+  const documentStart=await customer.evaluate(()=>performance.timeOrigin);
+  await customer.locator(".nbh-search button[type=submit]").click();
+  await customer.waitForURL(u=>u.pathname==="/materials"&&u.searchParams.get("search")==="cement");
+  await customer.locator("#catalog-results").waitFor();
+  assert.equal(await customer.evaluate(()=>performance.timeOrigin),documentStart,"Home search must not reload the document");
+
   await customer.goto(base+"/account");
   await customer.getByRole("navigation",{name:"Quick account actions"}).waitFor();
   await customer.getByText("Checking approved account permissions…").waitFor({state:"detached"});
