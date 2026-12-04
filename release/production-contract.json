@@ -153,7 +153,8 @@
     "src/components/platform-incident-monitor.tsx",
     "supabase/migrations/20261124113117_neerva_operations_incident_recovery_and_dealer_roles.sql",
     "src/modules/http/bounded-fetch.ts",
-    "src/modules/http/bounded-fetch.test.ts"
+    "src/modules/http/bounded-fetch.test.ts",
+    "supabase/migrations/20261204134000_role_scoped_platform_access.sql"
   ],
   "protectedGitBlobs": {
     "src/app/api/orders/route.ts": "40b549fababc46f919ce6d6eeb82a81563806866",
@@ -192,7 +193,8 @@
     "src/app/api/admin/system-incidents/route.ts": "9806e2c7a0ff70a7e8d8ed369b3a21559e15266d",
     "src/app/api/dealer/overview/route.ts": "27e60731cfd382ae6d17ab1d8fa144972b1822e4",
     "src/modules/http/bounded-fetch.ts": "94f70b374a2a046fa3c5536ba602318c0f527efe",
-    "src/modules/identity/admin-scope.ts": "64eec9a2456703338a0025b0237bbd66964cb224"
+    "src/modules/identity/admin-scope.ts": "64eec9a2456703338a0025b0237bbd66964cb224",
+    "supabase/migrations/20261204134000_role_scoped_platform_access.sql": "17c57ef90ad3da656c92f512b30880d640e09fa6"
   },
   "reviewedProtectedChanges20261124": [
     {
