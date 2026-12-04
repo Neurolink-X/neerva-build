@@ -160,8 +160,8 @@
     "src/app/api/orders/route.ts": "40b549fababc46f919ce6d6eeb82a81563806866",
     "src/modules/orders/backend.ts": "727869915623cbb664744b696e0637c9d9bd2488",
     "src/modules/identity/server-auth.ts": "0f53b7925167e0f7fe7d3b8a3493be0f3587b664",
-    "src/app/api/admin/catalog/route.ts": "c07bd3296217aafd6a97b2b79e6ad92d0cb8a6d0",
-    "src/app/api/admin/pricing/route.ts": "d1d2618b90ff0507c92ade349be5abe712779974",
+    "src/app/api/admin/catalog/route.ts": "89d8bc06357ef822bed1b3f5a93215383a1150d1",
+    "src/app/api/admin/pricing/route.ts": "1c81cc978056858088b07d33d9d755e8cd502770",
     "src/app/api/admin/rfqs/route.ts": "d74ea8907d49353a9c29f86b53cd75732c4efde1",
     "src/app/api/dealer/inventory/route.ts": "3d971a8f9500709b43213d6dc9b9b088817d52e1",
     "src/app/api/dealer/quotes/route.ts": "4bdc8035e4ce273503abf8a5034e2da7433ffe6d",
@@ -303,5 +303,9 @@
   },
   "reviewedOperationsQueues20261204": {
     "scope": "Tenant/role scoped counts, existing order and stock APIs retained, versioned stock updates, no mock data; CI and authenticated regression required."
+  },
+  "reviewedCommerceManagement20261204": {
+    "scope": "Server catalogue and price filters validated and paginated, existing mutation guards preserved; optional expectedVersion rejects stale pricing forms; listing health uses loaded records only.",
+    "validation": "Isolated authenticated API and browser regression required before merge."
   }
 }
