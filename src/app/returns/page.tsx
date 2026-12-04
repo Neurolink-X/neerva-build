@@ -27,7 +27,7 @@ export default function ReturnsPage(){
     <li>Identify the transaction and explain the reason. Admin reviews the corresponding bank credit and entitlement status.</li>
     <li>The decision and response are recorded against your private support ticket. If money is returned, bank processing time depends on the originating payment network and will be communicated in the case.</li></ol>
    <p>These are pre-launch operational steps rather than a promise of instant refunds or a fixed turnaround. Neerva must publish verified legal operator details, a grievance contact, definite eligibility and settlement timeframes before activating paid checkout.</p>
-   <h2>5. Construction materials, dealers and delivery</h2>
+   <h2>5. Construction materials, dealers and delivery</h2><p>For an existing material order, open <Link href="/account/orders#material-cases">Returns &amp; disputes in My Orders</Link> to request a review. Approval and manual resolution are recorded separately from any verified refund or stock return.</p>
    <p>Current material listings, basket drafts and quotation requests are not completed purchases. Dealer inventory, GST, freight, unloading, product warranties, order confirmation, returns and refund policies depend on verified seller terms. No universal material return promise is made before payment and fulfillment are activated.</p>
    <h2>6. If you suspect fraud</h2>
    <p>Only trust payment details shown inside a securely signed-in Neerva checkout. Do not pay off-platform contacts pretending to guarantee instant Home Studio unlocks, material stock or delivery. Report suspicious requests via <Link href="/support">secure customer support</Link> and your UPI/bank provider.</p>
