@@ -67,6 +67,31 @@ if(savedProjectId){
  const body=await detail.json();assert.equal(body.project.id,savedProjectId);assert.equal(body.project.plan.conceptOnly,true);
  assert.equal(body.project.plan.plot.widthFt,18);assert.equal(body.project.plan.floors,2);
 }
+// Exercise actual administrator theme writes and conflict protection, not only GET.
+const appearanceUrl="http://127.0.0.1:3000/api/admin/appearance";
+const themeHeaders=token=>({Authorization:"Bearer "+token,"Content-Type":"application/json"});
+const initialThemeResponse=await fetch(appearanceUrl,{headers:themeHeaders(admin)});
+assert.equal(initialThemeResponse.status,200);
+const originalTheme=(await initialThemeResponse.json()).theme;
+const updatedTheme={primary_color:originalTheme.primary==="#173653"?"#254538":"#173653",accent_color:"#9B432A",version:originalTheme.version};
+const patchTheme=(token,body)=>fetch(appearanceUrl,{method:"PATCH",headers:themeHeaders(token),body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+assert.equal((await patchTheme(customer,updatedTheme)).status,403);
+assert.equal((await patchTheme(admin,{...updatedTheme,primary_color:"#FFFFFF"})).status,400);
+let published;
+try{
+ const response=await patchTheme(admin,updatedTheme);
+ assert.equal(response.status,200);
+ published=(await response.json()).theme;
+ assert.equal(published.primary,updatedTheme.primary_color);
+ assert.equal(published.accent,updatedTheme.accent_color);
+ assert.equal(published.version,originalTheme.version+1);
+ assert.equal((await patchTheme(admin,updatedTheme)).status,409,"Stale theme changes cannot overwrite current settings");
+ const publicTheme=await customerIdentity.client.from("brand_theme_settings").select("primary_color,accent_color,version").eq("id",1).single();
+ assert.ifError(publicTheme.error);assert.deepEqual(publicTheme.data,{primary_color:published.primary,accent_color:published.accent,version:published.version});
+}finally{
+ if(published){const restore=await patchTheme(admin,{primary_color:originalTheme.primary,accent_color:originalTheme.accent,version:published.version});assert.equal(restore.status,200);}
+}
+console.log("Isolated administrator theme publish, public read, customer denial and stale-write protection verified.");
 // A feature intentionally disabled in this disposable environment must expose
 // explicit availability and still reject writes, not masquerade as an empty live store.
 const commercial=await fetch("http://127.0.0.1:3000/api/studio/commercial-projects",{headers:{Authorization:"Bearer "+customer},signal:AbortSignal.timeout(10000)});
