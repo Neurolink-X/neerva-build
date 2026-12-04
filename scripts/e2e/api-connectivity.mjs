@@ -87,6 +87,20 @@ for(const [route,key,param,field] of [["/api/admin/catalog","products","q","name
  const literal=await fetch("http://127.0.0.1:3000"+route+"?"+new URLSearchParams({[param]:"%_"}),{headers:filterHeaders});
  assert.equal(literal.status,200);assert.ok((await literal.json())[key].every(row=>row[field].includes("%_")));
 }
+// Existing price audit records are readable by authorized operations staff only.
+const historyBase="http://127.0.0.1:3000/api/admin/pricing";
+const currentRates=await fetch(historyBase,{headers:{Authorization:"Bearer "+admin}});
+assert.equal(currentRates.status,200);
+const firstRate=(await currentRates.json()).prices[0];
+if(firstRate){
+ const historyUrl=historyBase+"?history="+encodeURIComponent(firstRate.id);
+ const result=await fetch(historyUrl,{headers:{Authorization:"Bearer "+admin}});
+ assert.equal(result.status,200);const history=await result.json();
+ assert.ok(Array.isArray(history.history));assert.ok(history.total>=history.history.length);
+ assert.equal((await fetch(historyUrl,{headers:{Authorization:"Bearer "+dealer}})).status,403);
+ assert.equal((await fetch(historyUrl,{headers:{Authorization:"Bearer "+customer}})).status,403);
+}
+assert.equal((await fetch(historyBase+"?history=invalid",{headers:{Authorization:"Bearer "+admin}})).status,400);
 // Work queues expose real role-scoped counts, never fabricated fallback values.
 const dealerOverviewResponse=await fetch("http://127.0.0.1:3000/api/dealer/overview",{headers:{Authorization:"Bearer "+dealer}});
 assert.equal(dealerOverviewResponse.status,200);
@@ -95,14 +109,14 @@ const ownTenants=new Set(dealerOverview.memberships.map(m=>m.tenant_id));
 assert.ok(ownTenants.has(membership.data.tenant_id));
 assert.ok(dealerOverview.branches.every(b=>ownTenants.has(b.tenant_id)));
 assert.equal(typeof dealerOverview.capabilities.orders,"boolean");
-for(const key of ["pendingOrders","activeOrders","deliveredOrders","assignedSupply","zeroStock","priceReview","productReview"]){
+for(const key of ["pendingOrders","activeOrders","deliveredOrders","assignedSupply","zeroStock","priceReview","productReview","overdueConfirmation"]){
  const value=dealerOverview.counts[key];assert.ok(value===null||Number.isSafeInteger(value)&&value>=0,key+" must be a scoped count or unavailable");
 }
 const ownerOverviewResponse=await fetch("http://127.0.0.1:3000/api/admin/overview",{headers:{Authorization:"Bearer "+admin}});
 assert.equal(ownerOverviewResponse.status,200);
 const ownerOverview=await ownerOverviewResponse.json();
 assert.equal(ownerOverview.scopeRole,"super_admin");
-for(const key of ["newDirectOrders","pendingOrders","activeOrders","activeDirectOrders","sourcingCases","productReview","priceReview"]){
+for(const key of ["newDirectOrders","pendingOrders","activeOrders","activeDirectOrders","sourcingCases","productReview","priceReview","overdueDirectReview","overdueConfirmation"]){
  const value=ownerOverview.counts[key];assert.ok(value===null||Number.isSafeInteger(value)&&value>=0,key+" must be a scoped count or unavailable");
 }
 // Account directory pagination must remain scoped to administrator access.
