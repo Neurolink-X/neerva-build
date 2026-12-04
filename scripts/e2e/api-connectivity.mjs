@@ -67,6 +67,24 @@ if(savedProjectId){
  const body=await detail.json();assert.equal(body.project.id,savedProjectId);assert.equal(body.project.plan.conceptOnly,true);
  assert.equal(body.project.plan.plot.widthFt,18);assert.equal(body.project.plan.floors,2);
 }
+// Work queues expose real role-scoped counts, never fabricated fallback values.
+const dealerOverviewResponse=await fetch("http://127.0.0.1:3000/api/dealer/overview",{headers:{Authorization:"Bearer "+dealer}});
+assert.equal(dealerOverviewResponse.status,200);
+const dealerOverview=await dealerOverviewResponse.json();
+const ownTenants=new Set(dealerOverview.memberships.map(m=>m.tenant_id));
+assert.ok(ownTenants.has(membership.data.tenant_id));
+assert.ok(dealerOverview.branches.every(b=>ownTenants.has(b.tenant_id)));
+assert.equal(typeof dealerOverview.capabilities.orders,"boolean");
+for(const key of ["pendingOrders","activeOrders","deliveredOrders","assignedSupply","zeroStock","priceReview","productReview"]){
+ const value=dealerOverview.counts[key];assert.ok(value===null||Number.isSafeInteger(value)&&value>=0,key+" must be a scoped count or unavailable");
+}
+const ownerOverviewResponse=await fetch("http://127.0.0.1:3000/api/admin/overview",{headers:{Authorization:"Bearer "+admin}});
+assert.equal(ownerOverviewResponse.status,200);
+const ownerOverview=await ownerOverviewResponse.json();
+assert.equal(ownerOverview.scopeRole,"super_admin");
+for(const key of ["newDirectOrders","pendingOrders","activeOrders","activeDirectOrders","sourcingCases","productReview","priceReview"]){
+ const value=ownerOverview.counts[key];assert.ok(value===null||Number.isSafeInteger(value)&&value>=0,key+" must be a scoped count or unavailable");
+}
 // Account directory pagination must remain scoped to administrator access.
 const usersUrl="http://127.0.0.1:3000/api/admin/users";
 const directory=await fetch(usersUrl+"?page=1",{headers:{Authorization:"Bearer "+admin}});
