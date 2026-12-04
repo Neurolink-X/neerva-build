@@ -15,9 +15,9 @@ export function NavigationFeedback(){
   function ordinary(a:HTMLAnchorElement){return (!a.target||a.target==="_self")&&!a.hasAttribute("download")&&a.getAttribute("aria-disabled")!=="true"}
   function click(e:MouseEvent){const a=anchor(e.target);if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!a||!ordinary(a)||!navigationPath(a.href,location.href))return;start()}
   function intent(a:HTMLAnchorElement){const conn=(navigator as Navigator&{connection?:NetworkHint}).connection;if(!allowSpeculativeNetwork(conn,navigator.onLine,document.visibilityState==="visible"))return;const path=prefetchPath(a.href,location.href);if(path&&takePrefetch(recent.current,path,Date.now())){try{router.prefetch(path)}catch{recent.current.delete(path)}}}
-  // Touch devices have no hover. Start the one public Studio shell only on
-  // genuine touch intent; the click still follows its normal Next route.
-  function touchIntent(e:PointerEvent){const a=anchor(e.target);if(e.pointerType==="touch"&&e.isPrimary&&a&&ordinary(a)&&a.hasAttribute("data-intent-prefetch")&&["/design-studio","/design-studio/visualizer"].includes(prefetchPath(a.href,location.href)??""))intent(a)}
+  // Warm an allowlisted public destination on genuine touch intent only.
+  // The existing network and request-budget guards still apply.
+  function touchIntent(e:PointerEvent){const a=anchor(e.target);if(e.pointerType==="touch"&&e.isPrimary&&a&&ordinary(a)&&a.hasAttribute("data-intent-prefetch")&&prefetchPath(a.href,location.href)!==null)intent(a)}
   function hoverStart(e:PointerEvent){const a=anchor(e.target);if(e.pointerType==="touch"||!a||!ordinary(a)||!a.hasAttribute("data-intent-prefetch")||e.relatedTarget instanceof Node&&a.contains(e.relatedTarget))return;clearTimeout(hover);hover=setTimeout(()=>intent(a),100)}
   function hoverEnd(e:PointerEvent){const a=anchor(e.target);if(a&&e.relatedTarget instanceof Node&&a.contains(e.relatedTarget))return;clearTimeout(hover)}
   function focus(e:FocusEvent){const a=anchor(e.target);if(a&&ordinary(a)&&a.hasAttribute("data-intent-prefetch"))intent(a)}
