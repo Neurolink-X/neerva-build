@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/intent-link";
 import {useEffect,useRef,useState} from "react";
 import {operationsRequest} from "./operations-request";
 const adminItems=[["activeIncidents","Open platform incidents","/admin/system-health"],["newDirectOrders","New orders","/admin/orders"],["pendingOrders","Orders awaiting confirmation","/admin/orders"],["sourcingCases","Supplier sourcing","/admin/fulfilment"],["productReview","Product approvals","/admin/catalog"],["priceReview","Price approvals","/admin/pricing"],["overdueDirectReview","Open orders created over 24h ago","/admin/orders"],["overdueConfirmation","Unconfirmed orders created over 24h ago","/admin/orders"]] as const;
