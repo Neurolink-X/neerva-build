@@ -59,7 +59,8 @@ export async function verifyAccountWorkspace(browser,base){
     const response=await fetch(base+route,{headers,signal:AbortSignal.timeout(15000)});assert.equal(response.status,403,route+" must deny operational staff");
    }
    const overview=await fetch(base+"/api/admin/overview",{headers,signal:AbortSignal.timeout(15000)});assert.equal(overview.status,200);
-   const snapshot=await overview.json();assert.equal(snapshot.scopeRole,"admin");assert.equal(snapshot.studio,null);assert.ok(!("customers" in snapshot.counts));
+   const snapshot=await overview.json();assert.equal(snapshot.scopeRole,"admin");assert.ok(!("urgentIncidents" in snapshot.counts));
+   assert.equal((await fetch(base+"/api/admin/system-incidents",{headers})).status,403);assert.equal(snapshot.studio,null);assert.ok(!("customers" in snapshot.counts));
    const catalog=await fetch(base+"/api/admin/catalog",{headers,signal:AbortSignal.timeout(15000)});assert.equal(catalog.status,200);
    const write=await fetch(url+"/rest/v1/brand_theme_settings?id=eq.1",{method:"PATCH",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({primary_color:"#173653"}),signal:AbortSignal.timeout(15000)});
    if(write.ok)assert.deepEqual(await write.json(),[],"Direct database theme writes must affect no records");
