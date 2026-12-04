@@ -143,6 +143,11 @@ const ownTenants=new Set(dealerOverview.memberships.map(m=>m.tenant_id));
 assert.ok(ownTenants.has(membership.data.tenant_id));
 assert.ok(dealerOverview.branches.every(b=>ownTenants.has(b.tenant_id)));
 assert.equal(typeof dealerOverview.capabilities.orders,"boolean");
+const dealerGate=await fetch("http://127.0.0.1:3000/api/dealer/overview?view=access",{headers:{Authorization:"Bearer "+dealer}});
+assert.equal(dealerGate.status,200);const gate=await dealerGate.json();
+assert.deepEqual(gate.capabilities,dealerOverview.capabilities);assert.deepEqual(Object.keys(gate),["capabilities"]);
+assert.equal((await fetch("http://127.0.0.1:3000/api/dealer/overview?view=access",{headers:{Authorization:"Bearer "+customer}})).status,403);
+
 for(const key of ["pendingOrders","activeOrders","deliveredOrders","assignedSupply","zeroStock","priceReview","productReview","overdueConfirmation"]){
  const value=dealerOverview.counts[key];assert.ok(value===null||Number.isSafeInteger(value)&&value>=0,key+" must be a scoped count or unavailable");
 }
