@@ -1,6 +1,8 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createNeervaBrowserClient} from "@/modules/supabase/browser";
+import {BulkManagementPanel} from "./bulk-management-panel";
+import {catalogCommand} from "@/modules/marketplace/write-contract";
 import {AdminProductMedia} from "./admin-product-media";
 import {productUnits,materialUnitLabel} from "@/modules/catalog/category-units";
 type Status="draft"|"published"|"archived";
@@ -73,7 +75,8 @@ export function CatalogAdminPanel(){
  {data&&<div className="admin-metrics">{[["Matching products",data.total??data.products.length],["Categories",data.categories.length],["Brands",data.brands.length]].map(([label,n])=><div key={label}><small>{label}</small><strong>{n}</strong></div>)}</div>}
  {!loading&&data&&products.length===0&&<p className="admin-empty">No database products in this batch. Use Synchronize reference catalog as drafts to prepare review records. Reference products are not automatically published or stocked.</p>}
  </section>
- {data&&<><section className="admin-box"><h2>Add a catalog record</h2><div className="admin-tabs" aria-label="Record type">{(["product","variant","brand","category"] as const).map(k=><button key={k} type="button" aria-pressed={kind===k} disabled={busy} onClick={()=>{setKind(k);setParent("")}}>{k}</button>)}</div>
+ {data&&<><BulkManagementPanel title="Bulk product drafts" description="Create product records using existing category and brand slugs. Nothing is published automatically." headers={["slug","name","category_slug","brand_slug","description"]} template={"slug,name,category_slug,brand_slug,description\n"} disabled={busy||loading} onBusy={v=>{lock.current=v;setBusy(v)}} after={load} prepare={row=>{const category=data.categories.find(c=>c.slug===row.category_slug),brand=data.brands.find(b=>b.slug===row.brand_slug);if(!category||row.brand_slug&&!brand)throw Error("Choose an existing category and optional brand slug.");const parsed=catalogCommand.parse({action:"create",kind:"product",slug:row.slug,name:row.name,categoryId:category.id,...(brand?{brandId:brand.id}:{}),description:row.description,attributes:{}});return {key:row.slug,label:row.name+" · "+category.name_en,body:parsed};}} send={body=>api("POST",body)}/>
+ <section className="admin-box"><h2>Add a catalog record</h2><div className="admin-tabs" aria-label="Record type">{(["product","variant","brand","category"] as const).map(k=><button key={k} type="button" aria-pressed={kind===k} disabled={busy} onClick={()=>{setKind(k);setParent("")}}>{k}</button>)}</div>
  <form key={kind} className="catalog-admin-form" onSubmit={create}>
  {kind!=="variant"&&<label>URL identifier<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={90} placeholder="cement-50kg"/></label>}
  {kind==="category"?<><label>English name<input name="nameEn" required minLength={2} maxLength={120}/></label><label>Hindi name<input name="nameHi" required minLength={2} maxLength={120}/></label><label>Pricing mode<select name="pricingMode"><option value="public">Public price</option><option value="quote_only">Quote only</option></select></label></>:null}
