@@ -38,6 +38,7 @@ async function main(){
     const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
     const response=await page.goto(base+"/design-studio/buildings",{waitUntil:"domcontentloaded"});assert.equal(response?.status(),200);
     const studio=page.locator(".purpose-studio");
+    await studio.locator("xpath=self::*[@data-interactive='ready']").waitFor();
     await studio.getByRole("button",{name:"Purpose-led layout",exact:true}).waitFor();
     if(await studio.getByRole("button",{name:"Show 3D concept",exact:true}).count())await studio.getByRole("button",{name:"Show 3D concept",exact:true}).click();
     const lightweight=studio.getByRole("button",{name:"Lightweight 3D",exact:true});if(await lightweight.count())await lightweight.click();

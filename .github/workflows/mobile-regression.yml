@@ -89,6 +89,11 @@ jobs:
           if [ "$ready" != yes ]; then tail -n 80 "$RUNNER_TEMP/neerva-next.log"; exit 1; fi
           cp scripts/e2e/mobile-smoke.mjs scripts/e2e/photo-upload-regression.mjs scripts/e2e/wall-art-regression.mjs scripts/e2e/recent-search-regression.mjs "$RUNNER_TEMP/neerva-browser/"
           cp scripts/release/performance-budget.mjs "$RUNNER_TEMP/neerva-browser/performance-budget.mjs"
+          cp scripts/e2e/account-workspace-regression.mjs "$RUNNER_TEMP/neerva-browser/"
+          set -a
+          source "$RUNNER_TEMP/neerva-mobile-local.env"
+          set +a
+          (cd "$RUNNER_TEMP/neerva-browser" && node --input-type=module -e 'import {chromium} from "playwright"; import {verifyAccountWorkspace} from "./account-workspace-regression.mjs"; const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]}); try{await verifyAccountWorkspace(browser,"http://127.0.0.1:3000")}finally{await browser.close()}' )
           node "$RUNNER_TEMP/neerva-browser/mobile-smoke.mjs"
       - name: Store mobile evidence
         if: always()

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import {execFileSync} from "node:child_process";
+export async function verifyAccountWorkspace(browser,base){
+ const url=process.env.NEERVA_E2E_SUPABASE_URL,db=new URL(process.env.DB_URL??"postgresql://invalid.invalid"),secret=process.env.SERVICE_ROLE_KEY;
+ assert.equal(base,"http://127.0.0.1:3000");assert.equal(url,"http://127.0.0.1:54321");
+ assert.equal(db.hostname,"127.0.0.1");assert.equal(db.port,"54322");assert.equal(db.pathname,"/postgres");
+ assert.equal(process.env.NEERVA_E2E_DISPOSABLE,"yes");assert.equal(process.env.NEERVA_E2E_LOCAL,"yes");assert.ok(secret);
+ const users=[];
+ async function fixture(admin){
+  const email="account-"+randomUUID()+"@example.test",password="Local!"+randomUUID();
+  const response=await fetch(url+"/auth/v1/admin/users",{method:"POST",headers:{apikey:secret,Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({email,password,email_confirm:true,user_metadata:{display_name:admin?"Isolated administrator":"Isolated customer"}}),signal:AbortSignal.timeout(15000)});
+  assert.ok(response.ok,"Disposable account creation");const result=await response.json();assert.match(result.id,/^[0-9a-f-]{36}$/i);users.push(result.id);
+  if(admin)execFileSync("psql",[db.toString(),"-v","ON_ERROR_STOP=1","-c","insert into public.platform_role_grants(user_id,role) values ('"+result.id+"','super_admin')"],{stdio:"pipe"});
+  return {email,password};
+ }
+ async function login(context,account,entry="/account",destination="/"){
+  const page=await context.newPage();await page.goto(base+entry,{waitUntil:"networkidle"});
+  await page.getByLabel("Email address",{exact:true}).fill(account.email);
+  await page.getByLabel("Password",{exact:true}).fill(account.password);
+  await page.getByRole("button",{name:"Sign in securely →",exact:true}).click();
+  await page.waitForURL(u=>u.pathname+u.search===destination,{timeout:30000});return page;
+ }
+ const adminContext=await browser.newContext({viewport:{width:390,height:844}}),customerContext=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const admin=await login(adminContext,await fixture(true),"/account?next=%2Fadmin","/admin");
+  await admin.getByRole("heading",{name:"Control centre",exact:true}).waitFor();
+  await admin.goto(base+"/account");
+  const panel=admin.getByRole("region",{name:"Administrator workspace"});
+  await panel.waitFor({timeout:30000});
+  for(const [label,path] of [["Manage orders","/admin/orders"],["Users & roles","/admin/users"],["Brand appearance","/admin/appearance"]]){
+   assert.equal(await panel.getByRole("link",{name:new RegExp(label)}).getAttribute("href"),path);
+  }
+  await panel.getByRole("link",{name:/Brand appearance/}).click();
+  await admin.getByRole("heading",{name:"Brand appearance"}).waitFor();
+  const publish=admin.getByRole("button",{name:"Publish theme"});
+  await admin.getByRole("button",{name:"Midnight & copper"}).click({timeout:30000});
+  if(await publish.isEnabled()){
+   await publish.click();await admin.getByText("Theme published.",{exact:false}).waitFor();
+  }
+  await admin.waitForFunction(()=>document.documentElement.style.getPropertyValue("--brand-primary")==="#173653");
+  await admin.getByRole("button",{name:"Restore original"}).click();
+  await publish.click();await admin.getByText("Theme published.",{exact:false}).waitFor();
+  await admin.waitForFunction(()=>!document.documentElement.dataset.brandTheme);
+  const customerAccount=await fixture(false);
+  const customer=await login(customerContext,customerAccount);
+  await customer.locator(".nbh-hero h1").waitFor();
+  await customer.locator(".nbh-mobile-shop-nav").getByRole("link",{name:"Account",exact:true}).click();
+  await customer.locator(".naccount-profile").waitFor({timeout:30000});
+  await customer.getByRole("link",{name:/Continue shopping \/ Home/}).click();
+  await customer.waitForURL(u=>u.pathname==="/");
+  await customer.goto(base+"/account");
+  await customer.getByRole("navigation",{name:"Quick account actions"}).waitFor();
+  await customer.getByText("Checking approved account permissions…").waitFor({state:"detached"});
+  assert.equal(await customer.getByRole("region",{name:"Administrator workspace"}).count(),0);
+  const checkoutContext=await browser.newContext();
+  try{await login(checkoutContext,customerAccount,"/account?next=%2Fcheckout%3Fcart%3D1","/checkout?cart=1");}finally{await checkoutContext.close()}
+  await customer.goto(base+"/admin/appearance");await customer.getByRole("heading",{name:"Administrator access required"}).waitFor();
+  await customer.goto(base+"/account/designs");
+  await customer.getByRole("heading",{name:"Your first design starts here"}).waitFor();
+  await customer.goto(base+"/design-studio/portfolio?width=18&depth=50&floors=2&bedrooms=3&road=N&parking=true&option=0");
+  await customer.getByRole("button",{name:"Save this plot-specific concept privately",exact:true}).click({timeout:45000});
+  await customer.getByText("Private concept saved.",{exact:false}).waitFor({timeout:30000});
+  await customer.goto(base+"/account/designs");
+  await customer.getByRole("button",{name:"Open 2D / 3D design →",exact:true}).click({timeout:30000});
+  const preview=customer.getByRole("region",{name:"Saved design preview"});await preview.waitFor();
+  await preview.getByRole("button",{name:"Floor 1",exact:true}).click();
+  assert.equal(await preview.getByRole("button",{name:"Floor 1",exact:true}).getAttribute("aria-pressed"),"true");
+  assert.ok(await preview.locator("svg").count()>0);
+  await preview.getByRole("button",{name:"Load matching 3D"}).click();
+  await preview.getByRole("button",{name:"Close preview"}).click();
+  await preview.waitFor({state:"detached"});
+ }finally{await adminContext.close();await customerContext.close();}
+ console.log("Isolated account browser role, theme and saved design flows passed.");
+}

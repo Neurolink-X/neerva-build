@@ -104,6 +104,7 @@ export function BuildingPurposeStudio({cloudEnabled=false,initialPurpose}:{cloud
  const [interactiveChoice,setInteractive]=useState<boolean|null>(null),[fullHeight,setFullHeight]=useState(false);
  const [technical,setTechnical]=useState(true),[screenedOnly,setScreenedOnly]=useState(false),[showAirLinks,setShowAirLinks]=useState(false),[showAir3D,setShowAir3D]=useState(false);
  const [showFurniture,setShowFurniture]=useState(false),[liteChoice,setLiteChoice]=useState<boolean|null>(null);
+ const hydrated=useSyncExternalStore(subscribeNetwork,()=>true,()=>false);
  const autoLite=useSyncExternalStore(subscribeNetwork,liteSnapshot,serverLiteSnapshot),lite=liteChoice??autoLite,interactive=interactiveChoice??!autoLite;
  const [finishHistory,setFinishHistory]=useState<Record<string,FinishScheme>>({});
  const floorSummary=useMemo(()=>{if(!plan)return null;const zones=plan.zones.filter(z=>z.floor===floor),covered=zones.filter(z=>!["parking","open"].includes(z.kind));return {area:covered.reduce((sum,z)=>sum+z.w*z.d,0),units:zones.filter(z=>z.kind==="primary").length,rooms:commercialInternalSpaces(plan).filter(r=>r.floor===floor).length};},[plan,floor]);
@@ -138,7 +139,7 @@ export function BuildingPurposeStudio({cloudEnabled=false,initialPurpose}:{cloud
  }
  const changed=JSON.stringify(draft)!==JSON.stringify(brief),pendingPurpose=draft.purpose!==brief.purpose;
  function openPreview(id:string){const el=document.getElementById(id);if(el instanceof HTMLDetailsElement){el.open=true;el.scrollIntoView({block:"start",behavior:"auto"});el.querySelector("summary")?.focus({preventScroll:true})}}
- return <div className="purpose-studio">
+ return <div className="purpose-studio" data-interactive={hydrated?"ready":"loading"}>
   <header><span className="eyebrow">NEERVA BUILDING STUDIO · FEASIBILITY CONCEPTS</span><h1>Plan beyond your home.</h1><p>Enter your exact site and building programme. Explore dimensioned plans, matching 3D architecture and recommended layouts. Family homes use the dedicated residential planner.</p><a href="#commercial-visual-ideas" className="button button-outline">Explore visual ideas ↓</a> <Link className="button button-outline" href="/design-studio#start">Family home / BHK planner →</Link></header>
   <IrregularPlotPlanner onUse={(widthFt,depthFt,siteContext)=>setDraft(d=>({...d,widthFt,depthFt,siteContext}))}/>
   {draft.siteContext&&<div className="purpose-input-review"><strong>Measured irregular site attached</strong><p>Selected envelope: {draft.widthFt} × {draft.depthFt} ft · road offset {draft.siteContext.offsetXFt.toFixed(2)} ft. Edited dimensions must remain inside the measured boundary.</p><button type="button" onClick={()=>setDraft(d=>{const next={...d};delete next.siteContext;return next})}>Remove survey and use rectangular plot</button></div>}
