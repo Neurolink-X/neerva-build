@@ -481,3 +481,10 @@
 
 /* Exact local image ratio; neither comparison stage is cropped. */
 .nbh .nbh-compare-frame{aspect-ratio:3/1}.nbh .nbh-compare-frame img{object-fit:contain}
+
+/* Keep the search field focus visible without the oversized square outline. */
+.nbh .nbh-search input:focus-visible{outline:2px solid var(--action-primary,#254538);outline-offset:-2px;border-radius:8px}
+.nbh .nbh-search .nbh-history-toggle{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;margin-left:-10px;background:transparent;border:0;color:var(--action-primary,#254538);border-radius:9px}
+.nbh .nbh-search .nbh-history-toggle svg{width:22px;height:22px}
+.nbh .nbh-search .nbh-history-toggle:focus-visible{outline:2px solid var(--action-primary,#254538);outline-offset:-2px}
+@media(forced-colors:active){.nbh .nbh-search :is(input,.nbh-history-toggle):focus-visible{outline-color:Highlight}}
