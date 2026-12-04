@@ -44,7 +44,23 @@ export async function verifyAccountWorkspace(browser,base){
   await admin.waitForFunction(()=>!document.documentElement.dataset.brandTheme);
   const staffContext=await browser.newContext({viewport:{width:390,height:844}});
   try{
-   const staff=await login(staffContext,await fixture("admin"),"/account?next=%2Fadmin","/admin");
+   const staffAccount=await fixture("admin");
+   const staff=await login(staffContext,staffAccount,"/account?next=%2Fadmin","/admin");
+   const anon=process.env.ANON_KEY;assert.ok(anon);
+   const authResponse=await fetch(url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:anon,"Content-Type":"application/json"},body:JSON.stringify(staffAccount),signal:AbortSignal.timeout(15000)});
+   assert.equal(authResponse.status,200);
+   const {access_token:token}=await authResponse.json();assert.ok(token);
+   const headers={Authorization:"Bearer "+token,apikey:anon,"Content-Type":"application/json"};
+   for(const route of ["/api/admin/appearance","/api/admin/users","/api/admin/audit","/api/admin/studio-settings","/api/admin/dealers"]){
+    const response=await fetch(base+route,{headers,signal:AbortSignal.timeout(15000)});assert.equal(response.status,403,route+" must deny operational staff");
+   }
+   const overview=await fetch(base+"/api/admin/overview",{headers,signal:AbortSignal.timeout(15000)});assert.equal(overview.status,200);
+   const snapshot=await overview.json();assert.equal(snapshot.scopeRole,"admin");assert.equal(snapshot.studio,null);assert.ok(!("customers" in snapshot.counts));
+   const catalog=await fetch(base+"/api/admin/catalog",{headers,signal:AbortSignal.timeout(15000)});assert.equal(catalog.status,200);
+   const write=await fetch(url+"/rest/v1/brand_theme_settings?id=eq.1",{method:"PATCH",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({primary_color:"#173653"}),signal:AbortSignal.timeout(15000)});
+   if(write.ok)assert.deepEqual(await write.json(),[],"Direct database theme writes must affect no records");
+   else assert.ok([401,403].includes(write.status),"Expected database authorization denial");
+   const privateRead=await fetch(url+"/rest/v1/profiles?select=id",{headers,signal:AbortSignal.timeout(15000)});assert.equal(privateRead.status,200);const profiles=await privateRead.json();assert.ok(profiles.length<=1,"Staff cannot enumerate customer profiles");
    await staff.locator('[data-admin-scope="admin"]').waitFor();
    await staff.getByRole("button",{name:"Menu ☰",exact:true}).click();
    const nav=staff.getByRole("navigation",{name:"Admin modules"});
