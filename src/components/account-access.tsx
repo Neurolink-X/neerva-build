@@ -35,10 +35,11 @@ export function AccountAccess({next,verificationFlow}:{next?:string;verification
   const resetPath="/account/verify?"+new URLSearchParams({flow:"recovery",...(returnPath!=="/"?{next:returnPath}:{})});
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [user, setUser] = useState<User | null>(null);
-  const [roleData, setRoleData] = useState<{ userId: string; admin: boolean; dealer: boolean; error: boolean } | null>(null);
+  const [roleData, setRoleData] = useState<{ userId: string; admin: boolean; owner:boolean; dealer: boolean; error: boolean } | null>(null);
   const [roleRetry,setRoleRetry]=useState(0);
   const roleStatus=roleData?.userId===user?.id&&roleData?roleData.error?"error":"ready":"loading";
   const admin = Boolean(user && roleData?.userId === user.id && roleData.admin);
+  const owner=Boolean(user&&roleData?.userId===user.id&&roleData.owner);
   const dealer = Boolean(user && roleData?.userId === user.id && roleData.dealer);
   const [magicEmail,setMagicEmail]=useState("");
   const [recovery,setRecovery]=useState(false);
@@ -77,16 +78,17 @@ export function AccountAccess({next,verificationFlow}:{next?:string;verification
     const client=supabase;
     void (async()=>{
       try{
-        const [identity,access,adminResult,dealerResult]=await Promise.all([
+        const [identity,access,adminResult,ownerResult,dealerResult]=await Promise.all([
           client.auth.getUser(),
           client.rpc("neerva_account_access_allowed"),
           client.rpc("has_platform_role",{p_roles:["admin","super_admin"]}),
+          client.rpc("has_platform_role",{p_roles:["super_admin"]}),
           client.from("tenant_memberships").select("tenant_id").eq("user_id",accountId).eq("active",true).limit(1)
         ]);
         if(!active)return;
-        const failed=Boolean(identity.error||identity.data.user?.id!==accountId||access.error||adminResult.error);
-        setRoleData({userId:accountId,admin:!failed&&access.data===true&&adminResult.data===true,dealer:!failed&&access.data===true&&!dealerResult.error&&Boolean(dealerResult.data?.length),error:failed});
-      }catch{if(active)setRoleData({userId:accountId,admin:false,dealer:false,error:true})}
+        const failed=Boolean(identity.error||identity.data.user?.id!==accountId||access.error||adminResult.error||ownerResult.error);
+        setRoleData({userId:accountId,admin:!failed&&access.data===true&&adminResult.data===true,owner:!failed&&access.data===true&&ownerResult.data===true,dealer:!failed&&access.data===true&&!dealerResult.error&&Boolean(dealerResult.data?.length),error:failed});
+      }catch{if(active)setRoleData({userId:accountId,admin:false,owner:false,dealer:false,error:true})}
     })();
     return () => { active = false; };
   }, [user,roleRetry]);
@@ -189,7 +191,7 @@ export function AccountAccess({next,verificationFlow}:{next?:string;verification
     finally{setBusy(false)}
   }
   return <div className="account-access-card">
-    {!supabase ? <><span className="eyebrow">ACCOUNT SETUP</span><h2>Sign-in will open here.</h2><p>Customer and dealer accounts use NEERVA BUILD’s separate Supabase project. The account service is not configured yet, so no password field is shown and no credentials are collected.</p><div className="account-service-state"><span aria-hidden="true">○</span><span><strong>Waiting for backend setup</strong><small>Separate auth URL and public key are missing.</small></span></div></> : recovery && user ? <><h2>Set a new password.</h2><form className="account-auth-form" onSubmit={updatePassword}><label>New password<input name="newPassword" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></label><label>Confirm password<input name="confirmPassword" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></label><button className="button button-dark" disabled={busy}>Update password</button></form>{message&&<p role={message.kind==="error"?"alert":"status"} className={`account-feedback ${message.kind}`}>{message.text}</p>}</> : user ? <CustomerAccountHub key={user.id} user={user} admin={admin} dealer={dealer} roleStatus={roleStatus} onRetryRoles={()=>{setRoleData(null);setRoleRetry(v=>v+1)}} checkoutReturn={checkoutReturn} onSignOut={async()=>{const {error}=await supabase.auth.signOut();if(error)throw error;}}/> : <>
+    {!supabase ? <><span className="eyebrow">ACCOUNT SETUP</span><h2>Sign-in will open here.</h2><p>Customer and dealer accounts use NEERVA BUILD’s separate Supabase project. The account service is not configured yet, so no password field is shown and no credentials are collected.</p><div className="account-service-state"><span aria-hidden="true">○</span><span><strong>Waiting for backend setup</strong><small>Separate auth URL and public key are missing.</small></span></div></> : recovery && user ? <><h2>Set a new password.</h2><form className="account-auth-form" onSubmit={updatePassword}><label>New password<input name="newPassword" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></label><label>Confirm password<input name="confirmPassword" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></label><button className="button button-dark" disabled={busy}>Update password</button></form>{message&&<p role={message.kind==="error"?"alert":"status"} className={`account-feedback ${message.kind}`}>{message.text}</p>}</> : user ? <CustomerAccountHub key={user.id} user={user} admin={admin} owner={owner} dealer={dealer} roleStatus={roleStatus} onRetryRoles={()=>{setRoleData(null);setRoleRetry(v=>v+1)}} checkoutReturn={checkoutReturn} onSignOut={async()=>{const {error}=await supabase.auth.signOut();if(error)throw error;}}/> : <>
       <div className="account-mode-switch"><button type="button" className={mode === "signin" ? "active" : ""} onClick={() => { setMode("signin"); setMessage(null); }}>Sign in</button><button type="button" className={mode === "signup" ? "active" : ""} onClick={() => { setMode("signup"); setMessage(null); }}>Create account</button></div>
       <h2>{mode === "signin" ? "Welcome back." : "Create your customer account."}</h2><p>{mode === "signin" ? "Manage your project and material requests." : "Review your material quotations and track orders from one account."}</p>
       <form className="account-auth-form" onSubmit={submit}>{mode === "signup" && <label>Your name<input name="displayName" required minLength={2} maxLength={100} autoComplete="name" /></label>}<label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label><label>Password<input name="password" type="password" required minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} /></label>{mode==="signup"&&<label className="neerva-account-consent"><input type="checkbox" name="privacyAccepted" value="yes" required/> <span>I agree to the <Link href="/privacy">privacy notice</Link> for creating an account.</span></label>}<button className="button button-dark" disabled={busy||(mode==="signup"&&secondsLeft>0)}>{busy ? "Please wait…" : mode === "signin" ? "Sign in securely →" : secondsLeft>0 ? `Request cooldown: ${secondsLeft}s` : "Create customer account →"}</button></form>

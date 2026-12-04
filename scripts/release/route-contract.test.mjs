@@ -87,6 +87,8 @@ const manifest={
  "/api/dealer/orders/stock":["GET","POST"],
  "/api/dealer/quotes":["GET","POST"],
  "/api/orders":["GET","POST","PATCH"],
+ "/api/order-cases":["GET","POST","PATCH"],
+ "/api/inventory-forecast":["GET"],
  "/api/direct-orders":["GET","POST","PATCH"],
  "/api/rfqs":["POST"],
  "/api/studio/city-rules":["GET"],
@@ -115,7 +117,7 @@ test("every API route is accounted for by the role and method contract",()=>{
    assert.match(code,/neerva_save_dealer_application/);
   }else if(route.startsWith("/api/dealer/")){
    assert.match(code,/requireDealer/,route+" must check approved dealer + tenant roles");
-  }else if(route.startsWith("/api/customer/")||route==="/api/orders"||route==="/api/direct-orders"||route==="/api/rfqs"||
+  }else if(route.startsWith("/api/customer/")||route==="/api/orders"||route==="/api/order-cases"||route==="/api/inventory-forecast"||route==="/api/direct-orders"||route==="/api/rfqs"||
    /^\/api\/studio\/(?:payments|projects|commercial-projects|support|premium-report)(?:\/|$)/.test(route)){
    assert.match(code,/requireAuth/,route+" must authenticate the caller");
   }

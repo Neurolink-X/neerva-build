@@ -1,0 +1,1 @@
+export default function Loading(){return <section className="neerva-route-loading" aria-busy="true" role="status"><h2>Opening workspace</h2><p>Loading the selected management module.</p><div className="neerva-loading-placeholder" aria-hidden="true"><span/><span/><span/></div></section>}

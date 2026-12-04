@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {InFlightReads} from "./inflight-reads.ts";
+test("concurrent identical reads share a request, but subsequent reads are fresh",async()=>{const reads=new InFlightReads();let calls=0;const load=async()=>++calls;const a=reads.run("token-a|path",load),b=reads.run("token-a|path",load),c=reads.run("token-b|path",load);assert.equal(a,b);assert.notEqual(a,c);assert.deepEqual(await Promise.all([a,b,c]),[1,1,2]);assert.equal(await reads.run("token-a|path",load),3);});
+test("failed reads do not poison retries",async()=>{const reads=new InFlightReads();await assert.rejects(reads.run("scope",async()=>{throw Error("unavailable")}));assert.equal(await reads.run("scope",async()=>true),true)});

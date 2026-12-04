@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {forecastInventory} from "./inventory-forecast.ts";
+test("stock history needs at least three delivered observations",()=>{assert.equal(forecastInventory(20,null,0,7,3),null);assert.equal(forecastInventory(20,30,2,7,3),null);});
+test("reorder recommendation is nonnegative and accounts for lead time and buffer",()=>{assert.deepEqual(forecastInventory(4,30,3,7,3),{daily:1,coverDays:4,reorderQuantity:6,projected30:30});assert.equal(forecastInventory(20,30,3,7,3)?.reorderQuantity,0);assert.throws(()=>forecastInventory(0,30,3,0,3));});
