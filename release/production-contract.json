@@ -161,7 +161,7 @@
     "src/modules/orders/backend.ts": "727869915623cbb664744b696e0637c9d9bd2488",
     "src/modules/identity/server-auth.ts": "0f53b7925167e0f7fe7d3b8a3493be0f3587b664",
     "src/app/api/admin/catalog/route.ts": "1d2dc7afba6ac2bb96e469b3f92572811add5047",
-    "src/app/api/admin/pricing/route.ts": "c50f0d7607a44b5adc189c972bbd1bcb701ac8f9",
+    "src/app/api/admin/pricing/route.ts": "766bfa7d8d5631cced51527e3d0520e97e1eaa0e",
     "src/app/api/admin/rfqs/route.ts": "d74ea8907d49353a9c29f86b53cd75732c4efde1",
     "src/app/api/dealer/inventory/route.ts": "3d971a8f9500709b43213d6dc9b9b088817d52e1",
     "src/app/api/dealer/quotes/route.ts": "4bdc8035e4ce273503abf8a5034e2da7433ffe6d",
@@ -182,7 +182,7 @@
     "supabase/migrations/0016_typescript_order_workflow.sql": "d27e7ef56e8f9060db855d432b3a6bf76b55bde5",
     "supabase/migrations/0017_order_contact_role_scope.sql": "5c2c4fbeaa0f71e3db1227aada41c8cc43f7378d",
     "supabase/migrations/0018_orders_offer_lookup_index.sql": "1de0750e0cbc18478e5d4f3262d26ee66e574ec1",
-    "src/app/api/admin/overview/route.ts": "f01412854e83c795453782ca1ea406ff7756edb9",
+    "src/app/api/admin/overview/route.ts": "55bdd82242425a2375470d443f530c6dfbe2f678",
     "src/app/api/admin/dealers/route.ts": "cea7eddba4fe5655c5ba36019ece7e92203aa26a",
     "src/app/api/admin/users/route.ts": "9422af8055ea38cacbbd7ea45f48dcce7e871a25",
     "src/modules/marketplace/write-contract.ts": "a87e3ef54f9b190e80b7b577c713d411c84d3c27",
@@ -191,7 +191,7 @@
     "src/app/api/admin/account-recovery/route.ts": "8eca1325c8b1f075e4afbe165f9a7aae30f1749d",
     "src/app/api/admin/dealer-members/route.ts": "3610fc86c8edf76ec64a1ebdcb59e0514ef26e5f",
     "src/app/api/admin/system-incidents/route.ts": "9806e2c7a0ff70a7e8d8ed369b3a21559e15266d",
-    "src/app/api/dealer/overview/route.ts": "0a3f4b85325c1889041de8ad1f283a7a3b34c866",
+    "src/app/api/dealer/overview/route.ts": "8feb471091607867e348377a5fa563e6ae043288",
     "src/modules/http/bounded-fetch.ts": "94f70b374a2a046fa3c5536ba602318c0f527efe",
     "src/modules/identity/admin-scope.ts": "64eec9a2456703338a0025b0237bbd66964cb224",
     "supabase/migrations/20261204134000_role_scoped_platform_access.sql": "17c57ef90ad3da656c92f512b30880d640e09fa6"
@@ -311,5 +311,9 @@
   "reviewedBulkManagement20261204": {
     "scope": "Bounded 30-row CSV batches reuse existing API validation and authorization; product drafts only, pricing version protection, stock snapshot checks; stop on unconfirmed write; no automatic publication or retry. Corrected literal wildcard escaping in catalog and city searches.",
     "validation": "Unit and authenticated tests required before production merge."
+  },
+  "reviewedActionCentre20261204": {
+    "scope": "Existing role-scoped reads only, no new permissions or automatic price changes. Price history reads existing audit records. Age flags use created_at, not promised delivery deadline.",
+    "validation": "Latest isolated tests required before merge."
   }
 }
