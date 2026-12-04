@@ -27,8 +27,7 @@ export async function GET(request:Request){
  try{let query=auth.client.from("pricing_rules")
  .select("id,tenant_id,branch_id,variant_id,city,pincode_prefix,minimum_quantity,unit,amount_paise,visibility,status,valid_from,valid_to,version",{count:"exact"});
  if(status!=="all")query=query.eq("status",status);
- if(city)query=query.ilike("city","%"+city.replace(/[\\%_]/g,"\\valid_to,version")
- .order("created_at",{ascending:false}).limit(150);")+"%");
+ if(city)query=query.ilike("city","%"+city.replace(/[\\%_]/g,ch=>"\\"+ch)+"%");
  if(variant)query=query.eq("variant_id",variant);
  const r=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range((page-1)*size,page*size-1);
  return r.error?apiFailed():apiData({prices:r.data??[],currency:"INR",source:"real_database",page,pageSize:size,total:r.count??null});}catch{return apiFailed()}
