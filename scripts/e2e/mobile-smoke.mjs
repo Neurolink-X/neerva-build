@@ -6,6 +6,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import {verifyColourStudio,verifyArtworkTouch} from "./wall-art-regression.mjs";
 import {assessPerformance,resourceSummary} from "./performance-budget.mjs";
+import {verifyRecentSearch} from "./recent-search-regression.mjs";
 import {verifyInvalidPhotoUpload} from "./photo-upload-regression.mjs";
 const base=process.env.SMOKE_BASE_URL||"http://127.0.0.1:3000";
 const views=[{w:360,h:800},{w:390,h:844},{w:430,h:932},{w:768,h:1024},{w:1440,h:900}];
@@ -29,23 +30,7 @@ async function main(){
     assert.deepEqual(malformed,[],route+" SSR SVG titles must contain exactly one nonempty text node");
    }
   }finally{await noJs.close()}
-  // Search history must never occupy the idle storefront.
-  const searchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  try{
-   await searchContext.addInitScript(()=>{localStorage.setItem("neerva-home-search-v1",JSON.stringify(["Brick","Cement"]));localStorage.setItem("neerva-home-lang","en")});
-   const page=await searchContext.newPage();await page.goto(base+"/",{waitUntil:"domcontentloaded"});
-   const input=page.locator(".nbh-search input"),history=page.locator(".nbh-recent");
-   await input.waitFor({state:"visible"});assert.equal(await history.count(),0);
-   await input.click();await history.getByRole("button",{name:"Brick",exact:true}).waitFor({state:"visible"});
-   await input.press("Escape");await history.waitFor({state:"detached"});
-   await input.click();await history.waitFor({state:"visible"});
-   await page.locator(".nbh-hero h1").click();await history.waitFor({state:"detached"});
-   await input.click();await history.getByRole("button",{name:"Brick",exact:true}).click();
-   assert.equal(await input.inputValue(),"Brick");await history.waitFor({state:"detached"});
-   await input.fill("");await history.getByRole("button",{name:"Clear history",exact:true}).click();
-   assert.equal(await page.evaluate(()=>localStorage.getItem("neerva-home-search-v1")),null);
-   await history.waitFor({state:"detached"});
-  }finally{await searchContext.close()}
+  await verifyRecentSearch(browser,base);
   // Exercise every commercial purpose.
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const ctx=await browser.newContext({viewport});
