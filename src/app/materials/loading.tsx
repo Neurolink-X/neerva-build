@@ -1,1 +1,0 @@
-export default function Loading(){return <section className="neerva-route-loading" aria-busy="true" role="status"><h2>Opening materials</h2><p>Preparing product categories and specifications.</p><div className="neerva-loading-placeholder" aria-hidden="true"><span/><span/><span/></div></section>}
