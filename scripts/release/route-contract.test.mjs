@@ -265,3 +265,16 @@ test("all application JSX title elements use hydration-safe single-child text",(
  const issues=jsxFiles.flatMap(file=>titleHydrationIssues(readFileSync(file,"utf8"),relative(resolve("."),file)));
  assert.deepEqual(issues,[],"Normalize title labels at source; do not disable SSR or suppress hydration warnings");
 });
+
+test("account administration shortcuts and private design library preserve protected workflows",()=>{
+ const hub=readFileSync(resolve("src/components/customer-account-hub.tsx"),"utf8");
+ const access=readFileSync(resolve("src/components/account-access.tsx"),"utf8");
+ const workspace=readFileSync(resolve("src/components/admin-workspace.tsx"),"utf8");
+ const feed=readFileSync(resolve("src/components/account-private-feed.tsx"),"utf8");
+ for(const route of ["/admin","/admin/orders","/admin/users","/admin/appearance","/admin/rfqs","/admin/catalog","/admin/dealers"]){assert.ok(isKnownPage(route));assert.ok(hub.includes(route));}
+ assert.match(hub,/admin&&<section className="naccount-admin-panel"/);
+ assert.match(hub,/roleStatus==="error"/);
+ for(const code of [access,workspace]){assert.match(code,/auth\.getUser/);assert.match(code,/has_platform_role/);assert.match(code,/neerva_account_access_allowed/);}
+ assert.match(feed,/\/api\/studio\/projects/);assert.match(feed,/session\.user\.id!==owner/);assert.match(feed,/OrientedPlanDrawing/);assert.match(feed,/selectedFloor=\{floor\}/);
+ assert.match(feed,/Create a house design/);assert.match(feed,/No matching designs/);
+});
