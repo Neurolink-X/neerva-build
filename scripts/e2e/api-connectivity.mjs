@@ -21,7 +21,7 @@ const membership=await dealerIdentity.client.from("tenant_memberships").select("
 const source=readFileSync("scripts/release/route-contract.test.mjs","utf8");
 const manifest=[...source.matchAll(/^\s*"(\/api\/[^"]+)":\[(.*?)\]/gm)].map(m=>({path:m[1],methods:JSON.parse("["+m[2]+"]")}));
 assert.ok(manifest.length>=50);
-const query={"/api/admin/dealer-members":"?tenant="+membership.data.tenant_id,"/api/catalog":"?limit=1","/api/admin/direct-order-operations":"?orderId="+randomUUID(),"/api/customer/dealer-comparison":"?category=cement&slug=ppc-cement-50kg&pin=208001&qty=1","/api/studio/city-rules":"?city=kanpur","/api/studio/payments":"?product=home_studio"};
+const query={"/api/admin/dealer-members":"?tenant="+membership.data.tenant_id,"/api/inventory-forecast":"?scope=dealer","/api/catalog":"?limit=1","/api/admin/direct-order-operations":"?orderId="+randomUUID(),"/api/customer/dealer-comparison":"?category=cement&slug=ppc-cement-50kg&pin=208001&qty=1","/api/studio/city-rules":"?city=kanpur","/api/studio/payments":"?product=home_studio"};
 const publicPaths=new Set(["/api/catalog","/api/catalog/prices","/api/catalog/offers","/api/studio/config","/api/studio/city-rules"]);
 const results=[];
 const dynamicPaths=new Map();
@@ -54,7 +54,7 @@ for(const {path,methods} of manifest){
   if(!isPublic)await check(path,method,null,[401],"guest_denied");
  }
  if(methods.includes("GET")){
-  await check(path,"GET",isPublic?null:isAdmin?admin:isDealer?dealer:customer,[200],"authorized_read");
+  await check(path,"GET",isPublic?null:isAdmin?admin:isDealer||path==="/api/inventory-forecast"?dealer:customer,[200],"authorized_read");
   if(isAdmin||isDealer)await check(path,"GET",customer,[403],"wrong_role_denied");
  }
 }
@@ -101,6 +101,34 @@ if(firstRate){
  assert.equal((await fetch(historyUrl,{headers:{Authorization:"Bearer "+customer}})).status,403);
 }
 assert.equal((await fetch(historyBase+"?history=invalid",{headers:{Authorization:"Bearer "+admin}})).status,400);
+// Material cases are independent of fulfillment and funds.
+const caseBase="http://127.0.0.1:3000/api/order-cases";
+const forecastBase="http://127.0.0.1:3000/api/inventory-forecast";
+const authenticated=(token,method="GET",body)=>({method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(20000)});
+for(const [token,scope,status] of [[customer,"customer",200],[admin,"admin",200],[dealer,"dealer",200],[customer,"admin",403],[customer,"dealer",403]]){
+ assert.equal((await fetch(caseBase+"?scope="+scope,authenticated(token))).status,status);
+}
+for(const [token,scope,status] of [[admin,"admin",200],[dealer,"dealer",200],[customer,"dealer",403],[dealer,"admin",403]]){
+ const response=await fetch(forecastBase+"?scope="+scope,authenticated(token));assert.equal(response.status,status);
+ if(status===200){const data=await response.json();assert.equal(data.windowDays,30);assert.ok(data.rows.every(row=>Number(row.samples)>=0&&Number(row.available_quantity)>=0));}
+}
+const ownOrders=await fetch("http://127.0.0.1:3000/api/orders",authenticated(customer));assert.equal(ownOrders.status,200);
+const ownDirect=await fetch("http://127.0.0.1:3000/api/direct-orders",authenticated(customer));assert.equal(ownDirect.status,200);
+const acceptedOrders=(await ownOrders.json()).orders,directRows=(await ownDirect.json()).orders;
+const candidate=acceptedOrders.length?{id:acceptedOrders[0].id,source:"dealer"}:directRows.length?{id:directRows[0].id,source:"direct"}:null;
+const payload={orderId:randomUUID(),source:"dealer",kind:"dispute",reason:"Isolated test for order access controls"};
+assert.equal((await fetch(caseBase,authenticated(customer,"POST",payload))).status,403);
+if(candidate){
+ const body={...payload,orderId:candidate.id,source:candidate.source};
+ const created=await fetch(caseBase,authenticated(customer,"POST",body));assert.equal(created.status,200);const {id}=await created.json();assert.ok(id);
+ assert.equal((await fetch(caseBase,authenticated(customer,"POST",body))).status,409);
+ assert.equal((await fetch(caseBase,authenticated(customer,"PATCH",{caseId:id,scope:"admin",version:1,action:"accepted",note:"Unauthorized decision"}))).status,403);
+ assert.equal((await fetch(caseBase,authenticated(admin,"PATCH",{caseId:id,scope:"admin",version:1,action:"reviewing",note:"Checking order details"}))).status,200);
+ assert.equal((await fetch(caseBase,authenticated(admin,"PATCH",{caseId:id,scope:"admin",version:1,action:"accepted",note:"Stale decision"}))).status,409);
+ assert.equal((await fetch(caseBase,authenticated(admin,"PATCH",{caseId:id,scope:"admin",version:2,action:"accepted",note:"Approved for manual resolution"}))).status,200);
+ const resolution=await fetch(caseBase,authenticated(admin,"PATCH",{caseId:id,scope:"admin",version:3,action:"resolved",note:"Manual resolution recorded in test"}));assert.equal(resolution.status,200);assert.equal((await resolution.json()).refundIssued,false);
+ const list=await fetch(caseBase+"?scope=customer",authenticated(customer));assert.equal(list.status,200);assert.ok((await list.json()).cases.some(c=>c.id===id&&c.status==="resolved"));
+}
 // Work queues expose real role-scoped counts, never fabricated fallback values.
 const dealerOverviewResponse=await fetch("http://127.0.0.1:3000/api/dealer/overview",{headers:{Authorization:"Bearer "+dealer}});
 assert.equal(dealerOverviewResponse.status,200);
