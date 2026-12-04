@@ -11,6 +11,8 @@ import "./interaction-quality.css";
 import "./site-footer.css";
 import "./mobile-navigation.css";
 import "./navigation-feedback.css";
+import "./brand-theme.css";
+import {BrandThemeSync} from "@/components/brand-theme-sync";
 import {PlatformIncidentMonitor} from "@/components/platform-incident-monitor";
 import {InstallExperience} from "@/components/install-experience";
 import {publicIndexingEnabled} from "@/modules/seo/indexing";
@@ -41,5 +43,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: launchBrand.theme, width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-IN" style={{backgroundColor:launchBrand.background}}><body style={{backgroundColor:launchBrand.background}}><Script src="/pwa-install-bootstrap.js" strategy="beforeInteractive"/><Suspense fallback={null}><NavigationFeedback/></Suspense>{children}<InstallExperience/><PlatformIncidentMonitor/><RealWebVitals/></body></html>;
+  return <html lang="en-IN" style={{backgroundColor:launchBrand.background}}><body style={{backgroundColor:launchBrand.background}}><Script src="/pwa-install-bootstrap.js" strategy="beforeInteractive"/><Suspense fallback={null}><NavigationFeedback/></Suspense>{children}<BrandThemeSync/><InstallExperience/><PlatformIncidentMonitor/><RealWebVitals/></body></html>;
 }
