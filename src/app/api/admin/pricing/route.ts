@@ -22,7 +22,18 @@ const fail=(status:number,error:string)=>Response.json({error},{status,headers:{
 async function read(request:Request){if(!request.headers.get("content-type")?.includes("application/json"))return null;try{const text=await request.text();return text.length<=5000?JSON.parse(text) as unknown:null}catch{return null}}
 export async function GET(request:Request){
  const auth=await requireAdmin(request);if(auth instanceof Response)return auth;
- const params=new URL(request.url).searchParams;const page=Number(params.get("page")??"1"),status=params.get("status")??"all",city=(params.get("city")??"").trim(),variant=params.get("variant")??"",size=150;
+ const params=new URL(request.url).searchParams;
+ const history=params.get("history");
+ if(history!==null){
+  if(!uuid.safeParse(history).success)return fail(400,"Invalid price rule.");
+  try{
+   const rule=await auth.client.from("pricing_rules").select("id").eq("id",history).maybeSingle();
+   if(rule.error)return apiFailed();if(!rule.data)return fail(404,"Price rule not found.");
+   const result=await auth.client.from("price_history").select("version,prior_amount_paise,new_amount_paise,reason,created_at",{count:"exact"}).eq("pricing_rule_id",history).order("version",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+   return result.error?apiFailed():apiData({history:result.data??[],total:result.count??null});
+  }catch{return apiFailed()}
+ }
+ const page=Number(params.get("page")??"1"),status=params.get("status")??"all",city=(params.get("city")??"").trim(),variant=params.get("variant")??"",size=150;
  if(!Number.isSafeInteger(page)||page<1||page>10000||city.length>80||!["all","draft","pending_approval","published","expired","rejected"].includes(status)||(variant&&!uuid.safeParse(variant).success))return fail(400,"Invalid pricing filters.");
  try{let query=auth.client.from("pricing_rules")
  .select("id,tenant_id,branch_id,variant_id,city,pincode_prefix,minimum_quantity,unit,amount_paise,visibility,status,valid_from,valid_to,version",{count:"exact"});
