@@ -2,6 +2,7 @@
 
 import {useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from "react";
 import Image from "next/image";
+import {useRouter} from "next/navigation";
 import Link from "@/components/intent-link";
 import {useShopCart} from "@/components/shop-cart";
 import {MobileNavigation} from "@/components/mobile-navigation";
@@ -96,6 +97,7 @@ const items=[
 const popular=[["cement","/materials/cement"],["TMT","/materials/steel"],["bricks","/materials/bricks-blocks"],["pipes","/materials/plumbing"]] as const;
 
 export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<string,ReactNode>}={}){
+ const router=useRouter();
  const cart=useShopCart();
  const [lang,setLang]=useState<Language>("en");
  const [query,setQuery]=useState(""),[recent,setRecent]=useState<string[]>([]);
@@ -121,7 +123,7 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
  const suggestions=useMemo(()=>query.trim()?items.filter(item=>(item.en+" "+item.hi+" "+item.description).toLowerCase().includes(query.toLowerCase())).slice(0,4):[],[query]);
  useEffect(()=>{const id=window.setTimeout(()=>{try{const l=localStorage.getItem("neerva-home-lang");if(l==="en"||l==="hi")setLang(l);const r=JSON.parse(localStorage.getItem("neerva-home-search-v1")||"[]");if(Array.isArray(r))setRecent(r.filter((x):x is string=>typeof x==="string"&&x.trim().length>0&&x.length<=80).slice(0,4));}catch{/* Private browsing: state remains in memory. */}},0);return()=>clearTimeout(id)},[]);
  function language(){const next=lang==="en"?"hi":"en";setLang(next);try{localStorage.setItem("neerva-home-lang",next)}catch{/* Language still changes for this session */}}
- function submitSearch(event:FormEvent<HTMLFormElement>){const trimmed=query.trim();if(!trimmed){event.preventDefault();return;}setSearchActive(false);setHistoryOpen(false);const next=[trimmed,...recent.filter(x=>x.toLowerCase()!==trimmed.toLowerCase())].slice(0,4);setRecent(next);try{localStorage.setItem("neerva-home-search-v1",JSON.stringify(next))}catch{/* Optional search history */}}
+ function submitSearch(event:FormEvent<HTMLFormElement>){event.preventDefault();const trimmed=query.trim();if(!trimmed)return;setSearchActive(false);setHistoryOpen(false);const next=[trimmed,...recent.filter(x=>x.toLowerCase()!==trimmed.toLowerCase())].slice(0,4);setRecent(next);try{localStorage.setItem("neerva-home-search-v1",JSON.stringify(next))}catch{/* Optional search history */}window.dispatchEvent(new Event("neerva:navigation-start"));router.push("/materials?"+new URLSearchParams({search:trimmed}));}
  return <main className="nbh" id="top">
   <div className="nbh-ribbon"><span>{lang==="hi"?"हर घर मजबूत · विकसित भारत का सपना":"ONE DREAM. MANY HOMES. STRONGER INDIA."}</span><span>{lang==="hi"?"देशभर के बिल्डर्स के लिए":"Made for India’s builders"}</span></div>
   <header className="nbh-header">
@@ -155,7 +157,7 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
    <HomeShowcase hindi={lang==="hi"}/>
    </div>
   </section>
-  <section className="nbh-home-quote-wrap" aria-label={lang==="hi"?"सामग्री का कोटेशन":"Material quotation"}>    <form className="nbh-quick-quote" action="/quotes" method="get">
+  <section className="nbh-home-quote-wrap" aria-label={lang==="hi"?"सामग्री का कोटेशन":"Material quotation"}>    <form className="nbh-quick-quote" action="/quotes" method="get" onSubmit={event=>{event.preventDefault();const params=new URLSearchParams();for(const [key,value] of new FormData(event.currentTarget))if(typeof value==="string")params.append(key,value);window.dispatchEvent(new Event("neerva:navigation-start"));router.push("/quotes?"+params)}}>
  <strong>{lang==="hi"?"जल्दी कोटेशन ड्राफ्ट तैयार करें":"Get a material quotation"}</strong>
  <div className="nbh-quick-steps"><b>{lang==="hi"?"01 · सामग्री":"01 · Requirements"}</b><span>→</span><span>{lang==="hi"?"02 · समीक्षा":"02 · Review & submit"}</span></div>
  <div className="nbh-quick-fields"><label className="nbh-quick-category">{lang==="hi"?"श्रेणी":"Category"}<select name="category" value={quoteCategory} onChange={e=>{const value=e.target.value;if(isMaterialCategory(value)){setQuoteCategory(value);setQuoteUnit(defaultCategoryUnit(value));setQuoteMaterial("")}}}><option value="cement">Cement</option><option value="steel">TMT / Steel</option><option value="bricks-blocks">Bricks / AAC</option><option value="plumbing">Pipes</option><option value="electrical">Electrical</option><option value="aggregates">Morang / Balu / Gitti</option><option value="paint">Paint</option><option value="tiles">Tiles</option><option value="hardware">Hardware</option></select></label>
