@@ -11,9 +11,9 @@ export async function GET(request:Request){
   const ids=(branches.data??[]).map(b=>b.id);
   const orderTenants=(members.data??[]).filter(m=>["owner","manager","dispatch"].includes(m.role)).map(m=>m.tenant_id);
   const empty={count:0,error:null},hidden={count:null,error:null};
-  const orderCount=(statuses?:string[])=>{if(!orderTenants.length)return Promise.resolve(hidden);let q=auth.client.from("orders").select("id",{count:"exact",head:true}).in("tenant_id",orderTenants);if(statuses)q=q.in("status",statuses);return q;};
-  const [orders,pendingOrders,activeOrders,deliveredOrders,invites,offers,stock,zeroStock,assignedSupply,priceReview,productReview]=await Promise.all([
-   orderCount(),orderCount(["pending_confirmation"]),orderCount(["confirmed","preparing","out_for_delivery"]),orderCount(["delivered"]),
+  const orderCount=(statuses?:string[],before?:string)=>{if(!orderTenants.length)return Promise.resolve(hidden);let q=auth.client.from("orders").select("id",{count:"exact",head:true}).in("tenant_id",orderTenants);if(statuses)q=q.in("status",statuses);if(before)q=q.lt("created_at",before);return q;};
+  const [overdueConfirmation,orders,pendingOrders,activeOrders,deliveredOrders,invites,offers,stock,zeroStock,assignedSupply,priceReview,productReview]=await Promise.all([
+   orderCount(["pending_confirmation"],new Date(Date.now()-24*60*60*1000).toISOString()),orderCount(),orderCount(["pending_confirmation"]),orderCount(["confirmed","preparing","out_for_delivery"]),orderCount(["delivered"]),
    auth.client.from("quote_invites").select("quote_request_id",{count:"exact",head:true}).in("tenant_id",auth.tenantIds).in("status",["invited","viewed"]),
    auth.client.from("quote_offers").select("id",{count:"exact",head:true}).in("tenant_id",auth.tenantIds),
    ids.length?auth.client.from("inventory").select("variant_id",{count:"exact",head:true}).in("branch_id",ids):empty,
@@ -23,6 +23,6 @@ export async function GET(request:Request){
    auth.client.from("dealer_product_requests").select("id",{count:"exact",head:true}).in("tenant_id",auth.tenantIds).eq("status","pending")
   ]);
   const value=(r:{error:unknown;count:number|null})=>r.error?null:r.count;
-  return apiData({memberships:members.data??[],branches:branches.data??[],counts:{orders:value(orders),invites:value(invites),offers:value(offers),stock:value(stock),pendingOrders:value(pendingOrders),activeOrders:value(activeOrders),deliveredOrders:value(deliveredOrders),zeroStock:value(zeroStock),assignedSupply:value(assignedSupply),priceReview:value(priceReview),productReview:value(productReview)},capabilities:{orders:orderTenants.length>0,settlements:(members.data??[]).some(m=>["owner","manager"].includes(m.role))},updatedAt:new Date().toISOString()});
+  return apiData({memberships:members.data??[],branches:branches.data??[],counts:{overdueConfirmation:value(overdueConfirmation),orders:value(orders),invites:value(invites),offers:value(offers),stock:value(stock),pendingOrders:value(pendingOrders),activeOrders:value(activeOrders),deliveredOrders:value(deliveredOrders),zeroStock:value(zeroStock),assignedSupply:value(assignedSupply),priceReview:value(priceReview),productReview:value(productReview)},capabilities:{orders:orderTenants.length>0,settlements:(members.data??[]).some(m=>["owner","manager"].includes(m.role))},updatedAt:new Date().toISOString()});
  }catch{return apiFailed()}
 }
