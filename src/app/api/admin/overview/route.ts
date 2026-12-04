@@ -25,8 +25,8 @@ export async function GET(request:Request){
    ["priceReview",auth.client.from("pricing_rules").select("id",{count:"exact",head:true}).eq("status","pending_approval")]
   ] as const;
   const queue=await Promise.all(queueQueries.map(async ([key,query])=>{try{const {error,count}=await query;return [key,error?null:count] as const}catch{return [key,null] as const}}));
-  const incidentCount=auth.scope==="super_admin"?await auth.client.from("system_incidents").select("id",{count:"exact",head:true}).in("status",["open","investigating"]).in("severity",["critical","error"]):null;
+  const [incidentCount,activeIncidents]=auth.scope==="super_admin"?await Promise.all([auth.client.from("system_incidents").select("id",{count:"exact",head:true}).in("status",["open","investigating"]).in("severity",["critical","error"]),auth.client.from("system_incidents").select("id",{count:"exact",head:true}).in("status",["open","investigating"])]):[null,null];
   const settings=auth.scope==="super_admin"?await auth.client.from("studio_feature_settings").select("product_code,access_mode,checkout_enabled,is_published,price_paise"):null;
-  return apiData({counts:{...Object.fromEntries([...counts,...queue]),...(auth.scope==="super_admin"?{urgentIncidents:incidentCount?.error?null:incidentCount?.count??null}:{})},scopeRole:auth.scope,studio:!settings||settings.error?null:settings.data??[],paymentInfrastructureEnabled:auth.scope==="super_admin"&&studioPaymentEnabled(process.env),scope:"RLS-visible records",updatedAt:new Date().toISOString()});
+  return apiData({counts:{...Object.fromEntries([...counts,...queue]),...(auth.scope==="super_admin"?{urgentIncidents:incidentCount?.error?null:incidentCount?.count??null,activeIncidents:activeIncidents?.error?null:activeIncidents?.count??null}:{})},scopeRole:auth.scope,studio:!settings||settings.error?null:settings.data??[],paymentInfrastructureEnabled:auth.scope==="super_admin"&&studioPaymentEnabled(process.env),scope:"RLS-visible records",updatedAt:new Date().toISOString()});
  }catch{return apiFailed();}
 }
