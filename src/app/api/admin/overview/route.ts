@@ -12,7 +12,10 @@ export async function GET(request:Request){
     return [key,error||count===null?null:count] as const;
    }catch{return [key,null] as const;}
   }));
+  const reviewCutoff=new Date(Date.now()-24*60*60*1000).toISOString();
   const queueQueries=[
+   ["overdueDirectReview",auth.client.from("direct_orders").select("id",{count:"exact",head:true}).in("status",["received","sourcing"]).lt("created_at",reviewCutoff)],
+   ["overdueConfirmation",auth.client.from("orders").select("id",{count:"exact",head:true}).eq("status","pending_confirmation").lt("created_at",reviewCutoff)],
    ["newDirectOrders",auth.client.from("direct_orders").select("id",{count:"exact",head:true}).in("status",["received","sourcing"])],
    ["pendingOrders",auth.client.from("orders").select("id",{count:"exact",head:true}).eq("status","pending_confirmation")],
    ["activeOrders",auth.client.from("orders").select("id",{count:"exact",head:true}).in("status",["confirmed","preparing","out_for_delivery"])],
