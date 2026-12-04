@@ -3,9 +3,10 @@ import Link from "next/link";
 import {useEffect,useState} from "react";
 import {createNeervaBrowserClient} from "@/modules/supabase/browser";
 type Studio={product_code:string;access_mode:string;checkout_enabled:boolean;is_published:boolean;price_paise:number};
-type Snapshot={counts:Record<string,number|null>;studio:Studio[]|null;paymentInfrastructureEnabled:boolean;updatedAt:string};
+type Snapshot={scopeRole:"admin"|"super_admin";counts:Record<string,number|null>;studio:Studio[]|null;paymentInfrastructureEnabled:boolean;updatedAt:string};
 const modules=[
- {title:"Orders",key:"orders",href:"/admin/orders",desc:"Direct orders, dealer orders, sourcing and delivery exceptions"},
+ {title:"Direct orders",key:"directOrders",href:"/admin/orders",desc:"Orders received directly by Neerva"},
+ {title:"Orders",key:"orders",href:"/admin/orders",desc:"Accepted dealer orders and fulfilment"},
  {title:"Quotations",key:"requests",href:"/admin/rfqs",desc:"Customer requirements and dealer offers"},
  {title:"Materials",key:"products",href:"/admin/catalog",desc:"Create, edit, publish or archive catalog records"},
  {title:"SKUs",key:"variants",href:"/admin/catalog",desc:"Variants and category-specific units"},
@@ -30,15 +31,18 @@ export function AdminOverview(){
   }
   void load();return()=>controller.abort();
  },[revision]);
+ const owner=snapshot?.scopeRole==="super_admin";
+ const visibleModules=modules.filter(m=>owner||!["dealers","customers"].includes(m.key));
+ const visibleQuick=quick.filter(([,href])=>owner||["/admin/fulfilment","/admin/pricing"].includes(href));
  return <main className="admin-overview">
-  <div className="admin-inline admin-overview-head"><div><p className="admin-overview-kicker">NEERVA / BUSINESS OPERATIONS</p><h1>Control centre</h1><p>Manage your marketplace from one workspace.</p></div><button type="button" disabled={loading} onClick={()=>{setLoading(true);setError("");setRevision(v=>v+1)}}>{loading?"Refreshing…":"Refresh data"}</button></div>
+  <div className="admin-inline admin-overview-head"><div><p className="admin-overview-kicker">NEERVA / BUSINESS OPERATIONS</p><h1>Control centre</h1><p>{owner?"Manage your marketplace and platform settings.":"Manage materials, orders and fulfilment."}</p></div><button type="button" disabled={loading} onClick={()=>{setLoading(true);setError("");setRevision(v=>v+1)}}>{loading?"Refreshing…":"Refresh data"}</button></div>
   {error&&<p role="alert" className="admin-error">{error} Navigation remains available.</p>}
   <p role="status">{loading?"Loading protected metrics…":snapshot?"Updated "+new Date(snapshot.updatedAt).toLocaleString("en-IN")+". Counts reflect records visible under database permissions.":"Metrics unavailable."}</p>
-  <div className="admin-overview-grid">{modules.map(m=><Link href={m.href} key={m.key} className="admin-box admin-overview-tile"><small>{m.title}</small><strong>{loading?"…":snapshot?.counts[m.key]==null?"Unavailable":snapshot.counts[m.key]?.toLocaleString("en-IN")}</strong><p>{m.desc}</p><span>Open module →</span></Link>)}</div>
-  <section className="admin-box"><div className="admin-inline admin-overview-head"><div><h2>Free & paid Studio access</h2><p>Manage Home Studio and Colour Studio independently.</p></div><Link className="admin-overview-action" href="/admin/studio-settings">Manage access & pricing →</Link></div>
+  <div className="admin-overview-grid">{visibleModules.map(m=><Link href={m.href} key={m.key} className="admin-box admin-overview-tile"><small>{m.title}</small><strong>{loading?"…":snapshot?.counts[m.key]==null?"Unavailable":snapshot.counts[m.key]?.toLocaleString("en-IN")}</strong><p>{m.desc}</p><span>Open module →</span></Link>)}</div>
+  {owner&&<section className="admin-box"><div className="admin-inline admin-overview-head"><div><h2>Free & paid Studio access</h2><p>Manage Home Studio and Colour Studio independently.</p></div><Link className="admin-overview-action" href="/admin/studio-settings">Manage access & pricing →</Link></div>
   {snapshot&&<p>Payment infrastructure: <strong>{snapshot.paymentInfrastructureEnabled?"Enabled":"Paused"}</strong></p>}
   {!snapshot?.studio?.length?<p>Studio configuration is not available in this snapshot. Open settings to investigate.</p>:<div className="admin-overview-grid">{snapshot.studio.map(s=><div className="admin-record" key={s.product_code}><strong>{s.product_code.replaceAll("_"," ")}</strong><p>{s.access_mode==="free"?"Free":new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(s.price_paise/100)} · {s.is_published?"Published":"Hidden"}</p><small>Checkout: {snapshot.paymentInfrastructureEnabled&&s.checkout_enabled&&s.is_published&&s.access_mode==="paid"?"Enabled":"Paused"}</small></div>)}</div>}
-  </section>
-  <section className="admin-box"><h2>More controls</h2><div className="admin-overview-grid">{quick.map(([title,href,desc])=><Link className="admin-record admin-overview-tile" href={href} key={href}><h3>{title} →</h3><p>{desc}</p></Link>)}</div></section>
+  </section>}
+  <section className="admin-box"><h2>{owner?"Platform settings":"Material operations"}</h2><div className="admin-overview-grid">{visibleQuick.map(([title,href,desc])=><Link className="admin-record admin-overview-tile" href={href} key={href}><h3>{title} →</h3><p>{desc}</p></Link>)}</div></section>
  </main>
 }
