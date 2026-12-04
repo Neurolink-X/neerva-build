@@ -5,4 +5,4 @@ import {AccountPrivateFeed} from "@/components/account-private-feed";
 import "../account-hub.css";
 
 export const metadata:Metadata={title:"Order & quote updates",robots:{index:false,follow:false}};
-export default function AccountPage(){return <main className="catalog-page"><SiteHeader/><section className="section naccount-page"><Link href="/account">← My account</Link><h1>Order & quote updates</h1><p>Review recent status changes and dealer offers. This is your in-account activity feed, not a push notification service.</p><AccountPrivateFeed mode="activity"/></section><SiteFooter/></main>}
+export default function AccountPage(){return <main className="catalog-page"><SiteHeader/><section className="section naccount-page naccount-subpage"><header className="naccount-subpage-heading"><Link href="/account" className="naccount-back">← My account</Link><span className="eyebrow">Your account activity</span><h1>Order & quote updates</h1><p>Review recent order status changes and dealer offers. These are in-account updates, not push notifications.</p></header><AccountPrivateFeed mode="activity"/></section><SiteFooter/></main>}
