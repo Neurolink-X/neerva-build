@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {WorkspaceAlerts} from "./workspace-alerts";
 import {usePathname} from "next/navigation";
 import {createContext,useContext,useEffect,useState,type ReactNode} from "react";
 import {canOpenAdminPage,type AdminScope} from "@/modules/identity/admin-scope";
@@ -17,7 +18,7 @@ export function AdminWorkspace({children}:{children:ReactNode}){
  const visibleGroups=groups.map(([label,items])=>[label,items.filter(([,href])=>scope&&canOpenAdminPage(scope,href))] as const).filter(([,items])=>items.length);
  const permitted=scope!==null&&canOpenAdminPage(scope,path);
  return <div className="admin-workspace" data-admin-scope={scope??undefined}>
- <header className="admin-topbar"><Link href="/admin" aria-label="Open control centre"><strong>NEERVA BUILD</strong><small>{scope==="super_admin"?"Owner workspace":"Operations workspace"}</small></Link><div><Link href="/">Store</Link><Link href="/account">Profile</Link><button type="button" className="admin-menu-toggle" aria-expanded={menuOpen} aria-controls="admin-primary-navigation" onClick={()=>setMenuFor(menuOpen?null:path)}>{menuOpen?"Close":"Menu ☰"}</button></div></header>
+ <header className="admin-topbar"><Link href="/admin" aria-label="Open control centre"><strong>NEERVA BUILD</strong><small>{scope==="super_admin"?"Owner workspace":"Operations workspace"}</small></Link><div><Link href="/">Store</Link><Link href="/account">Profile</Link><WorkspaceAlerts role="admin"/><button type="button" className="admin-menu-toggle" aria-expanded={menuOpen} aria-controls="admin-primary-navigation" onClick={()=>setMenuFor(menuOpen?null:path)}>{menuOpen?"Close":"Menu ☰"}</button></div></header>
  <div className="admin-workspace-grid"><aside id="admin-primary-navigation" className={"admin-navigation"+(menuOpen?" admin-navigation-open":"")}><nav aria-label="Admin modules">{visibleGroups.map(([title,items])=><section key={title}><strong>{title}</strong>{items.map(([label,href])=><Link href={href} key={href} aria-current={path===href?"page":undefined} onClick={()=>setMenuFor(null)}>{label}</Link>)}</section>)}</nav></aside>
  <div className="admin-module">{permitted?<ScopeContext.Provider value={scope}>{children}</ScopeContext.Provider>:<section className="admin-box"><h1>Access restricted</h1><p>This module is reserved for the platform owner.</p><Link href="/admin">Return to your workspace</Link></section>}</div></div></div>;
 }
