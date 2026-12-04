@@ -25,6 +25,10 @@ export async function verifyAccountWorkspace(browser,base){
  try{
   const admin=await login(adminContext,await fixture("super_admin"),"/account?next=%2Fadmin","/admin");
   await admin.getByRole("heading",{name:"Control centre",exact:true}).waitFor();
+  await admin.getByLabel("Work alerts",{exact:true}).click();
+  await admin.getByRole("heading",{name:"Action centre",exact:true}).waitFor();
+  await admin.keyboard.press("Escape");
+  await admin.getByRole("heading",{name:"Action centre",exact:true}).waitFor({state:"hidden"});
   await admin.goto(base+"/account");
   const panel=admin.getByRole("region",{name:"Administrator workspace"});
   await panel.waitFor({timeout:30000});
