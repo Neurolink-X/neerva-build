@@ -67,6 +67,18 @@ if(savedProjectId){
  const body=await detail.json();assert.equal(body.project.id,savedProjectId);assert.equal(body.project.plan.conceptOnly,true);
  assert.equal(body.project.plan.plot.widthFt,18);assert.equal(body.project.plan.floors,2);
 }
+// Account directory pagination must remain scoped to administrator access.
+const usersUrl="http://127.0.0.1:3000/api/admin/users";
+const directory=await fetch(usersUrl+"?page=1",{headers:{Authorization:"Bearer "+admin}});
+assert.equal(directory.status,200);const directoryBody=await directory.json();
+assert.equal(directoryBody.page,1);assert.equal(directoryBody.pageSize,50);assert.ok(directoryBody.total>=directoryBody.users.length);
+assert.ok(directoryBody.roles.every(r=>directoryBody.users.some(u=>u.id===r.user_id)));
+const queryId=customerIdentity.client.auth.getUser? (await customerIdentity.client.auth.getUser()).data.user?.id:undefined;
+assert.ok(queryId);
+const matchUser=await fetch(usersUrl+"?q="+encodeURIComponent(queryId),{headers:{Authorization:"Bearer "+admin}});
+assert.equal(matchUser.status,200);const matched=await matchUser.json();assert.equal(matched.total,1);assert.equal(matched.users[0].id,queryId);
+assert.equal((await fetch(usersUrl+"?page=0",{headers:{Authorization:"Bearer "+admin}})).status,400);
+assert.equal((await fetch(usersUrl+"?q="+encodeURIComponent(queryId),{headers:{Authorization:"Bearer "+customer}})).status,403);
 // Exercise actual administrator theme writes and conflict protection, not only GET.
 const appearanceUrl="http://127.0.0.1:3000/api/admin/appearance";
 const themeHeaders=token=>({Authorization:"Bearer "+token,"Content-Type":"application/json"});
