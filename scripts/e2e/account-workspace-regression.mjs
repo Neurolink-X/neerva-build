@@ -7,11 +7,11 @@ export async function verifyAccountWorkspace(browser,base){
  assert.equal(db.hostname,"127.0.0.1");assert.equal(db.port,"54322");assert.equal(db.pathname,"/postgres");
  assert.equal(process.env.NEERVA_E2E_DISPOSABLE,"yes");assert.equal(process.env.NEERVA_E2E_LOCAL,"yes");assert.ok(secret);
  const users=[];
- async function fixture(admin){
+ async function fixture(role){
   const email="account-"+randomUUID()+"@example.test",password="Local!"+randomUUID();
-  const response=await fetch(url+"/auth/v1/admin/users",{method:"POST",headers:{apikey:secret,Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({email,password,email_confirm:true,user_metadata:{display_name:admin?"Isolated administrator":"Isolated customer"}}),signal:AbortSignal.timeout(15000)});
+  const response=await fetch(url+"/auth/v1/admin/users",{method:"POST",headers:{apikey:secret,Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({email,password,email_confirm:true,user_metadata:{display_name:role?"Isolated "+role:"Isolated customer"}}),signal:AbortSignal.timeout(15000)});
   assert.ok(response.ok,"Disposable account creation");const result=await response.json();assert.match(result.id,/^[0-9a-f-]{36}$/i);users.push(result.id);
-  if(admin)execFileSync("psql",[db.toString(),"-v","ON_ERROR_STOP=1","-c","insert into public.platform_role_grants(user_id,role) values ('"+result.id+"','super_admin')"],{stdio:"pipe"});
+  if(role)execFileSync("psql",[db.toString(),"-v","ON_ERROR_STOP=1","-c","insert into public.platform_role_grants(user_id,role) values ('"+result.id+"','"+role+"')"],{stdio:"pipe"});
   return {email,password};
  }
  async function login(context,account,entry="/account",destination="/"){
@@ -23,7 +23,7 @@ export async function verifyAccountWorkspace(browser,base){
  }
  const adminContext=await browser.newContext({viewport:{width:390,height:844}}),customerContext=await browser.newContext({viewport:{width:390,height:844}});
  try{
-  const admin=await login(adminContext,await fixture(true),"/account?next=%2Fadmin","/admin");
+  const admin=await login(adminContext,await fixture("super_admin"),"/account?next=%2Fadmin","/admin");
   await admin.getByRole("heading",{name:"Control centre",exact:true}).waitFor();
   await admin.goto(base+"/account");
   const panel=admin.getByRole("region",{name:"Administrator workspace"});
@@ -42,12 +42,30 @@ export async function verifyAccountWorkspace(browser,base){
   await admin.getByRole("button",{name:"Restore original"}).click();
   await publish.click();await admin.getByText("Theme published.",{exact:false}).waitFor();
   await admin.waitForFunction(()=>!document.documentElement.dataset.brandTheme);
+  const staffContext=await browser.newContext({viewport:{width:390,height:844}});
+  try{
+   const staff=await login(staffContext,await fixture("admin"),"/account?next=%2Fadmin","/admin");
+   await staff.locator('[data-admin-scope="admin"]').waitFor();
+   await staff.getByRole("button",{name:"Menu ☰",exact:true}).click();
+   const nav=staff.getByRole("navigation",{name:"Admin modules"});
+   await nav.getByRole("link",{name:"Materials",exact:true}).waitFor();
+   assert.equal(await nav.getByRole("link",{name:"Brand appearance"}).count(),0);
+   assert.equal(await nav.getByRole("link",{name:"Users & access"}).count(),0);
+   await staff.goto(base+"/admin/appearance");
+   await staff.getByRole("heading",{name:"Access restricted"}).waitFor();
+   await staff.goto(base+"/admin/users");
+   await staff.getByRole("heading",{name:"Access restricted"}).waitFor();
+   await staff.goto(base+"/account");
+   await staff.getByRole("region",{name:"Administrator workspace"}).waitFor();
+   assert.equal(await staff.getByRole("link",{name:/Brand appearance/}).count(),0);
+   assert.equal(await staff.getByText("Personal shopping & saved designs").locator("..").getAttribute("open"),null);
+  }finally{await staffContext.close()}
   const customerAccount=await fixture(false);
   const customer=await login(customerContext,customerAccount);
   await customer.locator(".nbh-hero h1").waitFor();
   await customer.locator(".nbh-mobile-shop-nav").getByRole("link",{name:"Account",exact:true}).click();
   await customer.locator(".naccount-profile").waitFor({timeout:30000});
-  await customer.getByRole("link",{name:/Continue shopping \/ Home/}).click();
+  await customer.getByRole("link",{name:"Continue shopping",exact:true}).click();
   await customer.waitForURL(u=>u.pathname==="/");
   await customer.goto(base+"/account");
   await customer.getByRole("navigation",{name:"Quick account actions"}).waitFor();
