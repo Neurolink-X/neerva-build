@@ -67,6 +67,15 @@ if(savedProjectId){
  const body=await detail.json();assert.equal(body.project.id,savedProjectId);assert.equal(body.project.plan.conceptOnly,true);
  assert.equal(body.project.plan.plot.widthFt,18);assert.equal(body.project.plan.floors,2);
 }
+// Server filters apply to the entire data set, not only the loaded batch.
+for(const [route,key,expected] of [["/api/admin/catalog?status=draft","products","draft"],["/api/admin/pricing?status=pending_approval","prices","pending_approval"]]){
+ const response=await fetch("http://127.0.0.1:3000"+route,{headers:{Authorization:"Bearer "+admin}});
+ assert.equal(response.status,200);const data=await response.json();
+ assert.ok(data[key].every(row=>row.status===expected));assert.ok(data.total>=data[key].length);
+}
+for(const route of ["/api/admin/catalog?status=invalid","/api/admin/catalog?category=bad","/api/admin/pricing?page=0","/api/admin/pricing?variant=bad"]){
+ assert.equal((await fetch("http://127.0.0.1:3000"+route,{headers:{Authorization:"Bearer "+admin}})).status,400);
+}
 // Work queues expose real role-scoped counts, never fabricated fallback values.
 const dealerOverviewResponse=await fetch("http://127.0.0.1:3000/api/dealer/overview",{headers:{Authorization:"Bearer "+dealer}});
 assert.equal(dealerOverviewResponse.status,200);
