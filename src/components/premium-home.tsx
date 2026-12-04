@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect,useMemo,useState,type FormEvent,type ReactNode} from "react";
+import {useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from "react";
 import Image from "next/image";
 import Link from "@/components/intent-link";
 import {useShopCart} from "@/components/shop-cart";
@@ -99,6 +99,8 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
  const [lang,setLang]=useState<Language>("en");
  const [query,setQuery]=useState(""),[recent,setRecent]=useState<string[]>([]);
  const [searchActive,setSearchActive]=useState(false);
+ const searchRoot=useRef<HTMLDivElement>(null);
+ useEffect(()=>{function closeOutside(e:PointerEvent){if(e.target instanceof Node&&!searchRoot.current?.contains(e.target))setSearchActive(false)}document.addEventListener("pointerdown",closeOutside);return()=>document.removeEventListener("pointerdown",closeOutside)},[]);
  function clearRecent(){setRecent([]);try{localStorage.removeItem("neerva-home-search-v1")}catch{/* Optional history */}}
  const [quoteCategory,setQuoteCategory]=useState<MaterialCategory>("cement"),[quoteUnit,setQuoteUnit]=useState<MaterialQuantityUnit>("bag"),[quoteMaterial,setQuoteMaterial]=useState("");
  const [plot,setPlot]=useState("18x50");
@@ -130,7 +132,7 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
     <button className="nbh-language" type="button" onClick={language}>{t.langButton}</button>
    </div>
   </header>
-  <div className="nbh-shop-search" onFocus={()=>setSearchActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setSearchActive(false)}} onKeyDown={e=>{if(e.key==="Escape"){setSearchActive(false);e.preventDefault()}}}>    <form className="nbh-search" action="/materials" method="get" onSubmit={submitSearch} role="search"><Icon name="search"/><input aria-label={t.search} name="search" value={query} onChange={e=>{setQuery(e.target.value);setSearchActive(true)}} onClick={()=>setSearchActive(true)} placeholder={t.searchHint} maxLength={80}/><button type="submit">{t.searchGo}</button></form>
+  <div ref={searchRoot} className="nbh-shop-search" onFocus={()=>setSearchActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setSearchActive(false)}} onKeyDown={e=>{if(e.key==="Escape"){setSearchActive(false);e.preventDefault()}}}>    <form className="nbh-search" action="/materials" method="get" onSubmit={submitSearch} role="search"><Icon name="search"/><input aria-label={t.search} name="search" value={query} onChange={e=>{setQuery(e.target.value);setSearchActive(true)}} onClick={()=>setSearchActive(true)} placeholder={t.searchHint} maxLength={80}/><button type="submit">{t.searchGo}</button></form>
 {searchActive&&suggestions.length>0?<div className="nbh-suggestions" aria-label="Search suggestions">{suggestions.map(item=><Link key={item.id} href={item.href} prefetch={false} data-intent-prefetch="">{lang==="hi"?item.hi:item.en}<Icon name="arrow"/></Link>)}</div>:null}
     {searchActive&&!query.trim()&&recent.length>0&&<div className="nbh-recent"><small>{t.recent}</small>{recent.map(x=><button type="button" key={x} onMouseDown={e=>e.preventDefault()} onClick={e=>{const input=e.currentTarget.closest(".nbh-shop-search")?.querySelector("input");input?.focus();setQuery(x);setSearchActive(true)}}>{x}</button>)}<button type="button" onClick={clearRecent}>{lang==="hi"?"हटाएं":"Clear history"}</button></div>}</div>
   <section className="nbh-hero" aria-labelledby="nbh-h1">
