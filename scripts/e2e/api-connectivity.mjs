@@ -76,6 +76,17 @@ for(const [route,key,expected] of [["/api/admin/catalog?status=draft","products"
 for(const route of ["/api/admin/catalog?status=invalid","/api/admin/catalog?category=bad","/api/admin/pricing?page=0","/api/admin/pricing?variant=bad"]){
  assert.equal((await fetch("http://127.0.0.1:3000"+route,{headers:{Authorization:"Bearer "+admin}})).status,400);
 }
+// Exercise non-empty and literal-wildcard searches, not just status filters.
+const filterHeaders={Authorization:"Bearer "+admin};
+for(const [route,key,param,field] of [["/api/admin/catalog","products","q","name"],["/api/admin/pricing","prices","city","city"]]){
+ const initial=await fetch("http://127.0.0.1:3000"+route,{headers:filterHeaders});assert.equal(initial.status,200);
+ const source=(await initial.json())[key];if(source.length){
+  const term=source[0][field];const found=await fetch("http://127.0.0.1:3000"+route+"?"+new URLSearchParams({[param]:term}),{headers:filterHeaders});
+  assert.equal(found.status,200);const matches=(await found.json())[key];assert.ok(matches.length>0);assert.ok(matches.every(row=>row[field].toLowerCase().includes(term.toLowerCase())));
+ }
+ const literal=await fetch("http://127.0.0.1:3000"+route+"?"+new URLSearchParams({[param]:"%_"}),{headers:filterHeaders});
+ assert.equal(literal.status,200);assert.ok((await literal.json())[key].every(row=>row[field].includes("%_")));
+}
 // Work queues expose real role-scoped counts, never fabricated fallback values.
 const dealerOverviewResponse=await fetch("http://127.0.0.1:3000/api/dealer/overview",{headers:{Authorization:"Bearer "+dealer}});
 assert.equal(dealerOverviewResponse.status,200);
