@@ -62,10 +62,11 @@ const copy={
  },
 } as const;
 
-type IconName="home"|"palette"|"file"|"search"|"location"|"cart"|"arrow"|"check"|"shield"|"list"|"spark"|"building";
+type IconName="home"|"palette"|"file"|"search"|"location"|"cart"|"arrow"|"check"|"shield"|"list"|"spark"|"building"|"user";
 function Icon({name}:{name:IconName}){
  const common={fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round" as const,strokeLinejoin:"round" as const};
  const paths:Record<IconName,React.ReactNode>={
+ user:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
  home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></>,
  palette:<><circle cx="12" cy="12" r="9"/><path d="M12 21a3 3 0 0 1-2.5-4.5c.7-1 1.7-1.5 3.2-1.5H16a2 2 0 0 0 2-2"/><path d="M7 10h.01M10 7h.01M15 7h.01M18 10h.01"/></>,
  file:<><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></>,
@@ -127,7 +128,7 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
    <Link className="nbh-logo" href="/" aria-label="NEERVA BUILD home"><span className="nbh-logomark">N</span><span>NEERVA <i>BUILD</i></span></Link>
    <nav className="nbh-nav" aria-label="Primary navigation"><Link href="/materials">{t.navMaterials}</Link><Link href="/brands">{lang==="hi"?"ब्रांड":"Brands"}</Link><Link href="/design-studio">{t.navDesign}</Link><Link href="/quotes">{t.navQuote}</Link><Link href="/blog">{t.navGuides}</Link></nav><MobileNavigation className="nbh-mobile-menu" language={lang}><Link href="/materials">{t.navMaterials}</Link><Link href="/design-studio">{t.navDesign}</Link><Link href="/quotes">{t.navQuote}</Link><Link href="/brands">{lang==="hi"?"ब्रांड":"Brands"}</Link><InstallLink recoveryLabel={lang==="hi"?"ऐप सहायता":"App help"}>{lang==="hi"?"ऐप इंस्टॉल करें":"Install app"}</InstallLink><Link href="/account">{lang==="hi"?"खाता":"Account"}</Link><Link href="/checkout?cart=1">{lang==="hi"?"कार्ट":"Cart"}</Link><Link href="/my-project">{lang==="hi"?"मेरा प्रोजेक्ट":"My Project"}</Link><Link href="/account/orders" prefetch={false}>{lang==="hi"?"मेरे ऑर्डर":"My Orders"}</Link><Link href="/build-iq">{lang==="hi"?"अकादमी":"Academy"}</Link><Link href="/blog">{t.navGuides}</Link></MobileNavigation>
    <div className="nbh-header-actions">
-    <Link className="nbh-icon-link" href="/account" aria-label={lang==="hi"?"अकाउंट":"Account"}><Icon name="home"/></Link>
+    <Link className="nbh-icon-link" href="/account" aria-label={lang==="hi"?"अकाउंट":"Account"}><Icon name="user"/></Link>
     <Link className="nbh-icon-link nbh-cart-icon" href="/checkout?cart=1" prefetch={false} aria-label={(lang==="hi"?"कार्ट":"Cart")+", "+cart.length+(lang==="hi"?" सामग्री":" items")}><Icon name="cart"/>{cart.length>0&&<b aria-hidden="true">{cart.length}</b>}</Link>
     <button className="nbh-language" type="button" onClick={language}>{t.langButton}</button>
    </div>
@@ -262,7 +263,7 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
   <section className="nbh-section nbh-pros"><div className="nbh-section-head"><div><p className="nbh-eyebrow">06 / PROFESSIONALS</p><h2>{t.pros}</h2></div></div><div className="nbh-pro-grid"><div><Icon name="building"/><h3>{t.dealer}</h3><p>{t.dealerDesc}</p><Link href="/account/dealer">{t.learn} <Icon name="arrow"/></Link></div><div><Icon name="list"/><h3>{t.contractor}</h3><p>{t.contractorDesc}</p><Link href="/contractors">{t.prepare} <Icon name="arrow"/></Link></div></div></section>
   <section className="nbh-section nbh-faq"><h2>{t.faq}</h2>{([[t.faq1,t.ans1],[t.faq2,t.ans2],[t.faq3,t.ans3],[t.faq4,t.ans4],[t.faq5,t.ans5],[t.faq6,t.ans6],[t.faq7,t.ans7]] as const).map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
   <SiteFooter language={lang}/>
-  <nav className="nbh-mobile-shop-nav" aria-label={lang==="hi"?"त्वरित नेविगेशन":"Quick navigation"}><Link href="/" aria-current="page"><Icon name="home"/><span>{lang==="hi"?"होम":"Home"}</span></Link><Link href="/materials" prefetch={false}><Icon name="list"/><span>{lang==="hi"?"सामग्री":"Materials"}</span></Link><Link href="/design-studio" prefetch={false}><Icon name="palette"/><span>{lang==="hi"?"स्टूडियो":"Studio"}</span></Link><Link href="/checkout?cart=1" prefetch={false}><Icon name="cart"/><span>{lang==="hi"?"कार्ट":"Cart"}{cart.length>0?" ("+cart.length+")":""}</span></Link><Link href="/account" prefetch={false}><Icon name="file"/><span>{lang==="hi"?"खाता":"Account"}</span></Link></nav>
+  <nav className="nbh-mobile-shop-nav" aria-label={lang==="hi"?"त्वरित नेविगेशन":"Quick navigation"}><Link href="/" aria-current="page"><Icon name="home"/><span>{lang==="hi"?"होम":"Home"}</span></Link><Link href="/materials" prefetch={false}><Icon name="list"/><span>{lang==="hi"?"सामग्री":"Materials"}</span></Link><Link href="/design-studio" prefetch={false}><Icon name="palette"/><span>{lang==="hi"?"स्टूडियो":"Studio"}</span></Link><Link href="/checkout?cart=1" prefetch={false}><Icon name="cart"/><span>{lang==="hi"?"कार्ट":"Cart"}{cart.length>0?" ("+cart.length+")":""}</span></Link><Link href="/account" prefetch={false}><Icon name="user"/><span>{lang==="hi"?"खाता":"Account"}</span></Link></nav>
  </main>;
 }
 
