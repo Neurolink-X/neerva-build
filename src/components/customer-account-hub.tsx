@@ -45,6 +45,7 @@ export function CustomerAccountHub({user,admin,dealer,roleStatus,onRetryRoles,ch
  }
  async function signOut(){if(lock.current)return;lock.current=true;setBusy(true);setMessage("");try{await onSignOut()}catch{setError(true);setMessage("Sign out failed. Please retry.");}finally{lock.current=false;setBusy(false)}}
  return <div className="naccount-hub">
+  <Link className="naccount-back" href="/">← Continue shopping / Home</Link>
   <section className="naccount-profile" aria-label="Customer profile"><button type="button" className="naccount-settings" aria-label="Account settings" onClick={()=>{const panel=document.getElementById("account-settings");if(panel instanceof HTMLDetailsElement){panel.open=true;panel.querySelector("input")?.focus();}}}><Icon name="settings"/></button><span className="naccount-avatar">{initials||<Icon name="user"/>}</span><h2>{name}</h2>{user.email&&<p>{user.email} · {user.email_confirmed_at?"Verified":"Awaiting verification"}</p>}{user.phone&&<p>{user.phone} · {user.phone_confirmed_at?"Verified":"Awaiting verification"}</p>}<small>Member since {new Date(user.created_at).toLocaleDateString("en-IN",{year:"numeric",month:"long",day:"numeric"})}</small></section>
   {checkoutReturn&&<Link className="button button-dark" href={checkoutReturn}>{checkoutReturn==="/account/orders"?"Return to my orders":"Continue checkout"} →</Link>}
   {roleStatus==="loading"&&<p className="naccount-notice" role="status">Checking approved account permissions…</p>}
