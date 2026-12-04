@@ -160,8 +160,8 @@
     "src/app/api/orders/route.ts": "40b549fababc46f919ce6d6eeb82a81563806866",
     "src/modules/orders/backend.ts": "727869915623cbb664744b696e0637c9d9bd2488",
     "src/modules/identity/server-auth.ts": "0f53b7925167e0f7fe7d3b8a3493be0f3587b664",
-    "src/app/api/admin/catalog/route.ts": "89d8bc06357ef822bed1b3f5a93215383a1150d1",
-    "src/app/api/admin/pricing/route.ts": "1c81cc978056858088b07d33d9d755e8cd502770",
+    "src/app/api/admin/catalog/route.ts": "1d2dc7afba6ac2bb96e469b3f92572811add5047",
+    "src/app/api/admin/pricing/route.ts": "c50f0d7607a44b5adc189c972bbd1bcb701ac8f9",
     "src/app/api/admin/rfqs/route.ts": "d74ea8907d49353a9c29f86b53cd75732c4efde1",
     "src/app/api/dealer/inventory/route.ts": "3d971a8f9500709b43213d6dc9b9b088817d52e1",
     "src/app/api/dealer/quotes/route.ts": "4bdc8035e4ce273503abf8a5034e2da7433ffe6d",
@@ -307,5 +307,9 @@
   "reviewedCommerceManagement20261204": {
     "scope": "Server catalogue and price filters validated and paginated, existing mutation guards preserved; optional expectedVersion rejects stale pricing forms; listing health uses loaded records only.",
     "validation": "Isolated authenticated API and browser regression required before merge."
+  },
+  "reviewedBulkManagement20261204": {
+    "scope": "Bounded 30-row CSV batches reuse existing API validation and authorization; product drafts only, pricing version protection, stock snapshot checks; stop on unconfirmed write; no automatic publication or retry. Corrected literal wildcard escaping in catalog and city searches.",
+    "validation": "Unit and authenticated tests required before production merge."
   }
 }
