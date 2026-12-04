@@ -1,0 +1,31 @@
+/* Opt-in brand overrides. Original theme, semantic states and drawing/paint colours remain unchanged. */
+html[data-brand-theme="custom"]{
+ --forest:var(--brand-primary);--orange:var(--brand-accent);--orange-dark:var(--brand-accent);
+ --action-primary:var(--brand-primary);--action-primary-hover:color-mix(in srgb,var(--brand-primary) 85%,black);
+ --action-accent:var(--brand-accent);--action-accent-hover:color-mix(in srgb,var(--brand-accent) 85%,black);
+ --action-text:var(--brand-primary);--action-focus:var(--brand-accent);
+ --action-secondary-hover:color-mix(in srgb,var(--brand-primary) 7%,white);
+ --action-selected:color-mix(in srgb,var(--brand-primary) 10%,white);
+ --action-border:color-mix(in srgb,var(--brand-primary) 35%,white);
+}
+html[data-brand-theme="custom"] .nbh{--nbh-forest:var(--brand-primary);--nbh-ink:var(--brand-primary);--nbh-accent:var(--brand-accent)}
+html[data-brand-theme="custom"] :is(.nbh-search button,.nbh-journey.nbh-primary,.nbh-quick-fields button,.button-dark,.topline,.quote-band,.footer-cta){background:var(--brand-primary);color:white}
+html[data-brand-theme="custom"] :is(.nbh-search button,.nbh-journey.nbh-primary){border-color:var(--brand-primary)}
+html[data-brand-theme="custom"] :is(.brand-mark,.nbh-logomark,.nbh-dot,.button-orange){background:var(--brand-accent);color:white}
+html[data-brand-theme="custom"] :is(.nbh-hero h1 span,.nbh-eyebrow,.nbh-family-entry){color:var(--brand-accent)}
+html[data-brand-theme="custom"] :is(.nbh-header,.site-header) :is(.nbh-icon-link,.nbh-language,.neerva-mobile-navigation>summary){color:var(--brand-primary)}
+html[data-brand-theme="custom"] :is(.nbh-journey:not(.nbh-primary)>.nbh-jicon,.nbh-chip-line a){background:color-mix(in srgb,var(--brand-primary) 8%,white);color:var(--brand-primary)}
+html[data-brand-theme="custom"] footer.unified-footer{background:color-mix(in srgb,var(--brand-primary) 76%,black)}
+html[data-brand-theme="custom"] footer.unified-footer .unified-footer-actions a:first-child{color:var(--brand-primary)}
+.brand-theme-presets,.brand-theme-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-block:16px}
+.brand-theme-presets button{display:grid;gap:8px;text-align:left;padding:10px;min-height:76px}
+.brand-theme-presets button[aria-pressed="true"]{outline:2px solid var(--forest);outline-offset:2px}
+.brand-palette-swatch{display:flex;height:28px;border-radius:6px;overflow:hidden}
+.brand-palette-swatch i{flex:1}
+.brand-theme-fields label{display:grid;gap:6px}
+.brand-theme-fields select{min-height:44px;width:100%;max-width:100%;padding:8px}
+.brand-theme-preview{background:#fffefa;border:1px solid #dce1d6;border-radius:12px;padding:18px;display:grid;gap:8px}
+.brand-theme-preview>strong{font-family:Georgia,serif;font-size:clamp(22px,4vw,32px);font-weight:400}
+.brand-theme-preview>div{display:flex;gap:8px;flex-wrap:wrap}
+.brand-theme-preview>div>span{padding:12px;color:white;border-radius:8px;font-weight:700}
+.nbh-recent button{min-height:44px}
