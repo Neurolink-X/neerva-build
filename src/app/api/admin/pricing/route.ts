@@ -15,17 +15,23 @@ const create=z.object({
  if(v.branchId&&!v.tenantId)ctx.addIssue({code:"custom",path:["tenantId"],message:"Branch requires a tenant."});
  if(v.validTo&&Date.parse(v.validTo)<=Date.parse(v.validFrom))ctx.addIssue({code:"custom",path:["validTo"],message:"End must be after start."});
 });
-const update=z.object({id:uuid,amountPaise:z.number().int().min(0).max(5_000_000_000).optional(),
+const update=z.object({id:uuid,expectedVersion:z.number().int().nonnegative().optional(),amountPaise:z.number().int().min(0).max(5_000_000_000).optional(),
  status:z.enum(["draft","pending_approval","published","expired","rejected"]).optional(),
  validTo:z.string().datetime({offset:true}).nullable().optional()}).strict().refine(v=>v.amountPaise!==undefined||v.status!==undefined||v.validTo!==undefined);
 const fail=(status:number,error:string)=>Response.json({error},{status,headers:{"Cache-Control":"private, no-store"}});
 async function read(request:Request){if(!request.headers.get("content-type")?.includes("application/json"))return null;try{const text=await request.text();return text.length<=5000?JSON.parse(text) as unknown:null}catch{return null}}
 export async function GET(request:Request){
  const auth=await requireAdmin(request);if(auth instanceof Response)return auth;
- try{const r=await auth.client.from("pricing_rules")
- .select("id,tenant_id,branch_id,variant_id,city,pincode_prefix,minimum_quantity,unit,amount_paise,visibility,status,valid_from,valid_to,version")
- .order("created_at",{ascending:false}).limit(150);
- return r.error?apiFailed():apiData({prices:r.data??[],currency:"INR",source:"real_database"});}catch{return apiFailed()}
+ const params=new URL(request.url).searchParams;const page=Number(params.get("page")??"1"),status=params.get("status")??"all",city=(params.get("city")??"").trim(),variant=params.get("variant")??"",size=150;
+ if(!Number.isSafeInteger(page)||page<1||page>10000||city.length>80||!["all","draft","pending_approval","published","expired","rejected"].includes(status)||(variant&&!uuid.safeParse(variant).success))return fail(400,"Invalid pricing filters.");
+ try{let query=auth.client.from("pricing_rules")
+ .select("id,tenant_id,branch_id,variant_id,city,pincode_prefix,minimum_quantity,unit,amount_paise,visibility,status,valid_from,valid_to,version",{count:"exact"});
+ if(status!=="all")query=query.eq("status",status);
+ if(city)query=query.ilike("city","%"+city.replace(/[\\%_]/g,"\\valid_to,version")
+ .order("created_at",{ascending:false}).limit(150);")+"%");
+ if(variant)query=query.eq("variant_id",variant);
+ const r=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range((page-1)*size,page*size-1);
+ return r.error?apiFailed():apiData({prices:r.data??[],currency:"INR",source:"real_database",page,pageSize:size,total:r.count??null});}catch{return apiFailed()}
 }
 async function validateVariant(client:Awaited<ReturnType<typeof requireAdmin>>,id:string,unit:string,minimumQuantity:number){
  if(client instanceof Response)return false;
@@ -56,6 +62,7 @@ export async function PATCH(request:Request){
  const p=update.safeParse(await read(request));if(!p.success)return fail(400,"Invalid pricing update.");
  const {data:old,error:lookup}=await auth.client.from("pricing_rules").select("id,status,variant_id,unit,minimum_quantity,tenant_id,branch_id,visibility,valid_from,valid_to,amount_paise,version").eq("id",p.data.id).maybeSingle();
  if(lookup)return apiFailed();if(!old)return fail(404,"Pricing rule not found.");
+ if(p.data.expectedVersion!==undefined&&p.data.expectedVersion!==old.version)return fail(409,"Price changed since you opened it. Refresh before saving.");
  const nextAmount=p.data.amountPaise??Number(old.amount_paise),nextEnd=p.data.validTo===undefined?old.valid_to:p.data.validTo;
  const nextStatus=p.data.status??old.status;
  if(nextEnd&&Date.parse(nextEnd)<=Date.parse(old.valid_from))return fail(400,"End must be after start.");
