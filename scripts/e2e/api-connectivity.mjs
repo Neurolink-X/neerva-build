@@ -129,6 +129,12 @@ if(candidate){
  const resolution=await fetch(caseBase,authenticated(admin,"PATCH",{caseId:id,scope:"admin",version:3,action:"resolved",note:"Manual resolution recorded in test"}));assert.equal(resolution.status,200);assert.equal((await resolution.json()).refundIssued,false);
  const list=await fetch(caseBase+"?scope=customer",authenticated(customer));assert.equal(list.status,200);assert.ok((await list.json()).cases.some(c=>c.id===id&&c.status==="resolved"));
 }
+// Route incident signals are constrained to known API paths and visible only to the owner.
+const signal=await customerIdentity.client.rpc("neerva_report_route_incident",{p_route:"/api/order-cases",p_code:"API_5XX"});assert.ifError(signal.error);assert.equal(signal.data,true);
+const invalidSignal=await customerIdentity.client.rpc("neerva_report_route_incident",{p_route:"/api/orders?private=value",p_code:"API_5XX"});assert.ok(invalidSignal.error);
+const ownerIncidents=await fetch("http://127.0.0.1:3000/api/admin/system-incidents",{headers:{Authorization:"Bearer "+admin}});assert.equal(ownerIncidents.status,200);
+const incidentSnapshot=await ownerIncidents.json();assert.ok(incidentSnapshot.incidents.some(i=>i.route==="/api/order-cases"&&i.error_code==="API_5XX"));assert.ok(incidentSnapshot.counts.active>=1);
+assert.equal((await fetch("http://127.0.0.1:3000/api/admin/system-incidents",{headers:{Authorization:"Bearer "+dealer}})).status,403);
 // Work queues expose real role-scoped counts, never fabricated fallback values.
 const dealerOverviewResponse=await fetch("http://127.0.0.1:3000/api/dealer/overview",{headers:{Authorization:"Bearer "+dealer}});
 assert.equal(dealerOverviewResponse.status,200);
