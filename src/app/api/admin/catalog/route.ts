@@ -13,20 +13,29 @@ async function json(request:Request){if(!request.headers.get("content-type")?.in
 }
 export async function GET(request:Request){
  const auth=await requireAdmin(request);if(auth instanceof Response)return auth;
- const raw=new URL(request.url).searchParams.get("offset")??"0";
+ const params=new URL(request.url).searchParams;
+ const raw=params.get("offset")??"0",q=(params.get("q")??"").trim(),status=params.get("status")??"all",category=params.get("category")??"",brand=params.get("brand")??"";
+ const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+ if(q.length>120||!["all","draft","published","archived"].includes(status)||(category&&!uuid.test(category))||(brand&&!uuid.test(brand)))return err(400,"Invalid catalog filters.");
  if(!/^\d{1,6}$/.test(raw)||Number(raw)%100!==0)return err(400,"Invalid catalog batch offset.");
  const offset=Number(raw);
- try{const [a,b,c]=await Promise.all([
+ try{
+ let productsQuery=auth.client.from("products").select("id,slug,name,description,attributes,status,category:categories(id,slug,name_en,name_hi,pricing_mode,status),brand:brands(id,name,slug,status,authorized_source),variants:product_variants(id,sku,unit,attributes,status),media:catalog_product_media(id,published)",{count:"exact"});
+ if(q)productsQuery=productsQuery.ilike("name","%"+q.replace(/[\\%_]/g,"\\try{const [a,b,c]=await Promise.all([")+"%");
+ if(status!=="all")productsQuery=productsQuery.eq("status",status);
+ if(category)productsQuery=productsQuery.eq("category_id",category);
+ if(brand)productsQuery=productsQuery.eq("brand_id",brand);
+ const [a,b,c]=await Promise.all([
   auth.client.from("categories").select("id,slug,name_en,name_hi,pricing_mode,status").order("name_en"),
   auth.client.from("brands").select("id,name,slug,authorized_source,status").order("name"),
-  auth.client.from("products").select("id,slug,name,description,attributes,status,category:categories(id,slug,name_en,name_hi,pricing_mode,status),brand:brands(id,name,slug,status,authorized_source),variants:product_variants(id,sku,unit,attributes,status),media:catalog_product_media(id,published)").order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100)
+  productsQuery.order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100)
  ]);if(a.error||b.error||c.error)return apiFailed();
  const products=(c.data??[]).slice(0,100).map(p=>{
   const category=Array.isArray(p.category)?p.category[0]:p.category;
   const {media,...product}=p;
   return {...product,mediaReview:mediaReview({slug:p.slug,category:category?.slug??"",familyKey:typeof p.attributes?.family_key==="string"?p.attributes.family_key:null,publishedMediaCount:(media??[]).filter(m=>m.published===true).length})};
  });
- return apiData({categories:a.data??[],brands:b.data??[],products,nextOffset:(c.data??[]).length>100?offset+100:null});}catch{return apiFailed();}
+ return apiData({categories:a.data??[],brands:b.data??[],products,total:c.count??null,nextOffset:(c.data??[]).length>100?offset+100:null});}catch{return apiFailed();}
 }
 async function importReferenceBatch(auth:Exclude<Awaited<ReturnType<typeof requireAdmin>>,Response>,offset:number){
  const size=50;
