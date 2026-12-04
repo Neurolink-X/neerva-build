@@ -21,7 +21,7 @@ export async function GET(request:Request){
  const offset=Number(raw);
  try{
  let productsQuery=auth.client.from("products").select("id,slug,name,description,attributes,status,category:categories(id,slug,name_en,name_hi,pricing_mode,status),brand:brands(id,name,slug,status,authorized_source),variants:product_variants(id,sku,unit,attributes,status),media:catalog_product_media(id,published)",{count:"exact"});
- if(q)productsQuery=productsQuery.ilike("name","%"+q.replace(/[\\%_]/g,"\\try{const [a,b,c]=await Promise.all([")+"%");
+ if(q)productsQuery=productsQuery.ilike("name","%"+q.replace(/[\\%_]/g,ch=>"\\"+ch)+"%");
  if(status!=="all")productsQuery=productsQuery.eq("status",status);
  if(category)productsQuery=productsQuery.eq("category_id",category);
  if(brand)productsQuery=productsQuery.eq("brand_id",brand);
