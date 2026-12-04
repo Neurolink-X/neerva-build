@@ -46,6 +46,7 @@ function normalize(path){
 }
 const manifest={
  "/api/admin/account-recovery":["POST"],
+ "/api/admin/appearance":["GET","PATCH"],
  "/api/admin/dealer-members":["GET","POST"],
  "/api/dealer/overview":["GET"],
  "/api/dealer/onboarding":["GET","POST"],
