@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/intent-link";
 import {useEffect,useState} from "react";
 import {operationsRequest} from "./operations-request";
 type Studio={product_code:string;access_mode:string;checkout_enabled:boolean;is_published:boolean;price_paise:number};
