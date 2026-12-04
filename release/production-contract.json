@@ -187,7 +187,7 @@
     "supabase/migrations/0016_typescript_order_workflow.sql": "d27e7ef56e8f9060db855d432b3a6bf76b55bde5",
     "supabase/migrations/0017_order_contact_role_scope.sql": "5c2c4fbeaa0f71e3db1227aada41c8cc43f7378d",
     "supabase/migrations/0018_orders_offer_lookup_index.sql": "1de0750e0cbc18478e5d4f3262d26ee66e574ec1",
-    "src/app/api/admin/overview/route.ts": "c3039abfd07af63286f89295fb75ac7ee132abd1",
+    "src/app/api/admin/overview/route.ts": "7d063ef0fd4101b952b0ae894804831cd1a2bd44",
     "src/app/api/admin/dealers/route.ts": "cea7eddba4fe5655c5ba36019ece7e92203aa26a",
     "src/app/api/admin/users/route.ts": "9422af8055ea38cacbbd7ea45f48dcce7e871a25",
     "src/modules/marketplace/write-contract.ts": "a87e3ef54f9b190e80b7b577c713d411c84d3c27",
@@ -201,7 +201,7 @@
     "src/modules/identity/admin-scope.ts": "64eec9a2456703338a0025b0237bbd66964cb224",
     "supabase/migrations/20261204134000_role_scoped_platform_access.sql": "17c57ef90ad3da656c92f512b30880d640e09fa6",
     "supabase/migrations/20261204142600_material_cases_inventory_forecast.sql": "7f8720c0e04406e723893f2773045313912e8d0d",
-    "src/app/api/order-cases/route.ts": "c8876d12297b71cdfdb434cdb8022f47b98963bc",
+    "src/app/api/order-cases/route.ts": "28534c748f3e25889475150fc4463924defe0073",
     "src/app/api/inventory-forecast/route.ts": "ecceb6251b53169cf5f2fab91a3bb060152a2044",
     "src/components/platform-incident-monitor.tsx": "01028ccaf2b1aa7168935eb77e69083592b6fd4e",
     "supabase/migrations/20261204143400_route_incident_observability.sql": "d32b6e8329c55ee8a8dc7f59a6f6bb46fe6e04ca"
