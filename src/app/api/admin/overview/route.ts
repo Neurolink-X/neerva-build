@@ -12,7 +12,17 @@ export async function GET(request:Request){
     return [key,error||count===null?null:count] as const;
    }catch{return [key,null] as const;}
   }));
+  const queueQueries=[
+   ["newDirectOrders",auth.client.from("direct_orders").select("id",{count:"exact",head:true}).in("status",["received","sourcing"])],
+   ["pendingOrders",auth.client.from("orders").select("id",{count:"exact",head:true}).eq("status","pending_confirmation")],
+   ["activeOrders",auth.client.from("orders").select("id",{count:"exact",head:true}).in("status",["confirmed","preparing","out_for_delivery"])],
+   ["activeDirectOrders",auth.client.from("direct_orders").select("id",{count:"exact",head:true}).in("status",["confirmed","preparing","out_for_delivery"])],
+   ["sourcingCases",auth.client.from("admin_sourcing_cases").select("id",{count:"exact",head:true}).in("status",["needs_dealer","checking_suppliers"])],
+   ["productReview",auth.client.from("dealer_product_requests").select("id",{count:"exact",head:true}).eq("status","pending")],
+   ["priceReview",auth.client.from("pricing_rules").select("id",{count:"exact",head:true}).eq("status","pending_approval")]
+  ] as const;
+  const queue=await Promise.all(queueQueries.map(async ([key,query])=>{try{const {error,count}=await query;return [key,error?null:count] as const}catch{return [key,null] as const}}));
   const settings=auth.scope==="super_admin"?await auth.client.from("studio_feature_settings").select("product_code,access_mode,checkout_enabled,is_published,price_paise"):null;
-  return apiData({counts:Object.fromEntries(counts),scopeRole:auth.scope,studio:!settings||settings.error?null:settings.data??[],paymentInfrastructureEnabled:auth.scope==="super_admin"&&studioPaymentEnabled(process.env),scope:"RLS-visible records",updatedAt:new Date().toISOString()});
+  return apiData({counts:Object.fromEntries([...counts,...queue]),scopeRole:auth.scope,studio:!settings||settings.error?null:settings.data??[],paymentInfrastructureEnabled:auth.scope==="super_admin"&&studioPaymentEnabled(process.env),scope:"RLS-visible records",updatedAt:new Date().toISOString()});
  }catch{return apiFailed();}
 }
