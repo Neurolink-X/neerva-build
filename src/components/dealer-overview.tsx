@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/intent-link";
 import {useEffect,useState} from "react";
 import {operationsRequest} from "./operations-request";
 type Data={memberships:{tenant_id:string;role:string;tenants:{business_name:string;status:string}|{business_name:string;status:string}[]|null}[];branches:{id:string;name:string;city:string;pincode:string}[];counts:Record<string,number|null>;capabilities:{orders:boolean;settlements:boolean};updatedAt:string};
