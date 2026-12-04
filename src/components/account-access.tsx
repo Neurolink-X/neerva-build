@@ -28,8 +28,11 @@ function friendlyAuthError(error: unknown) {
   return "We couldn’t complete sign-in. Please try again in a moment.";
 }
 
-export function AccountAccess({next}:{next?:string}={}) {
-  const checkoutReturn=next==="/account/orders"?next:safeCheckoutReturn(next);const redirectPath=checkoutReturn?"/account/verify?"+new URLSearchParams({next:checkoutReturn}):"/account/verify";
+export function AccountAccess({next,verificationFlow}:{next?:string;verificationFlow?:"login"|"recovery"}={}) {
+  const checkoutReturn=next==="/account/orders"?next:safeCheckoutReturn(next);
+  const returnPath=checkoutReturn??(next==="/admin"?"/admin":"/");
+  const redirectPath="/account/verify?"+new URLSearchParams({flow:"login",...(returnPath!=="/"?{next:returnPath}:{})});
+  const resetPath="/account/verify?"+new URLSearchParams({flow:"recovery",...(returnPath!=="/"?{next:returnPath}:{})});
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [user, setUser] = useState<User | null>(null);
   const [roleData, setRoleData] = useState<{ userId: string; admin: boolean; dealer: boolean; error: boolean } | null>(null);
@@ -39,6 +42,7 @@ export function AccountAccess({next}:{next?:string}={}) {
   const dealer = Boolean(user && roleData?.userId === user.id && roleData.dealer);
   const [magicEmail,setMagicEmail]=useState("");
   const [recovery,setRecovery]=useState(false);
+  const recoveryEvent=useRef(false);
   const [emailAction,setEmailAction]=useState<"link"|"resend"|"reset">("link");
   const [cooldownUntil,setCooldownUntil]=useState(0);
   const [secondsLeft,setSecondsLeft]=useState(0);
@@ -55,9 +59,16 @@ export function AccountAccess({next}:{next?:string}={}) {
     if (!supabase) return;
     let active = true;
     void supabase.auth.getSession().then(({ data }) => { if (active) setUser(data.session?.user ?? null); });
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => { if (active) { setUser(session?.user ?? null); if(event==="PASSWORD_RECOVERY")setRecovery(true); if(event==="SIGNED_OUT")setRecovery(false); } });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => { if (active) { setUser(session?.user ?? null); if(event==="PASSWORD_RECOVERY"){recoveryEvent.current=true;setRecovery(true)} if(event==="SIGNED_OUT"){recoveryEvent.current=false;setRecovery(false)} } });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
+
+  useEffect(()=>{
+    if(verificationFlow!=="login"||!user||recovery||recoveryEvent.current)return;
+    const url=new URL(window.location.href);if(url.searchParams.has("error")||new URLSearchParams(url.hash.slice(1)).has("error"))return;
+    const timer=window.setTimeout(()=>{if(!recoveryEvent.current)window.location.replace(returnPath)},0);
+    return()=>window.clearTimeout(timer);
+  },[verificationFlow,user,recovery,returnPath]);
 
   useEffect(() => {
     if (!supabase || !user) return;
@@ -93,7 +104,7 @@ export function AccountAccess({next}:{next?:string}={}) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         setMessage({ kind: "success", text: "You’re signed in. Your saved material list is still on this device." });
-        if(checkoutReturn)window.location.assign(checkoutReturn);
+        window.location.replace(returnPath);
       } else {
         if(form.get("privacyAccepted")!=="yes")throw new Error("Privacy consent required");
         const displayName = String(form.get("displayName") ?? "").trim();
@@ -103,6 +114,7 @@ export function AccountAccess({next}:{next?:string}={}) {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo:window.location.origin+redirectPath, data: { display_name: displayName } } });
         if (error) throw error;
         setMessage({ kind: "success", text: data.session?.user.email_confirmed_at ? "Your verified account is ready." : "Check your email for verification. Private quotation requests require a verified email." });
+        if(data.session?.user.email_confirmed_at)window.location.replace(returnPath);
       }
     } catch (error) {
       if(mode==="signup"&&emailQuotaExceeded(error))startEmailCooldown(900);
@@ -121,7 +133,7 @@ export function AccountAccess({next}:{next?:string}={}) {
     startEmailCooldown();
     try{
       if(emailAction==="reset"){
-        const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+        const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+resetPath});
         if(error)throw error;
       }else if(emailAction==="resend"){
         const {error}=await supabase.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});
@@ -172,7 +184,7 @@ export function AccountAccess({next}:{next?:string}={}) {
     try{const {error}=await supabase.auth.verifyOtp({phone:"+91"+phone,token:otp,type:"sms"});
       if(error)throw error;
       setMessage({kind:"success",text:"Phone verification succeeded. Your permissions still depend on approved roles."});
-      setPhoneChallengeSent(false);setOtp("");
+      setPhoneChallengeSent(false);setOtp("");window.location.replace(returnPath);
     }catch(error){setMessage({kind:"error",text:friendlyAuthError(error)})}
     finally{setBusy(false)}
   }
