@@ -14,16 +14,18 @@ export async function verifyAccountWorkspace(browser,base){
   if(admin)execFileSync("psql",[db.toString(),"-v","ON_ERROR_STOP=1","-c","insert into public.platform_role_grants(user_id,role) values ('"+result.id+"','super_admin')"],{stdio:"pipe"});
   return {email,password};
  }
- async function login(context,account){
-  const page=await context.newPage();await page.goto(base+"/account",{waitUntil:"networkidle"});
+ async function login(context,account,entry="/account",destination="/"){
+  const page=await context.newPage();await page.goto(base+entry,{waitUntil:"networkidle"});
   await page.getByLabel("Email address",{exact:true}).fill(account.email);
   await page.getByLabel("Password",{exact:true}).fill(account.password);
   await page.getByRole("button",{name:"Sign in securely →",exact:true}).click();
-  await page.locator(".naccount-profile").waitFor({timeout:30000});return page;
+  await page.waitForURL(u=>u.pathname+u.search===destination,{timeout:30000});return page;
  }
  const adminContext=await browser.newContext({viewport:{width:390,height:844}}),customerContext=await browser.newContext({viewport:{width:390,height:844}});
  try{
-  const admin=await login(adminContext,await fixture(true));
+  const admin=await login(adminContext,await fixture(true),"/account?next=%2Fadmin","/admin");
+  await admin.getByRole("heading",{name:"Control centre",exact:true}).waitFor();
+  await admin.goto(base+"/account");
   const panel=admin.getByRole("region",{name:"Administrator workspace"});
   await panel.waitFor({timeout:30000});
   for(const [label,path] of [["Manage orders","/admin/orders"],["Users & roles","/admin/users"],["Brand appearance","/admin/appearance"]]){
@@ -40,10 +42,19 @@ export async function verifyAccountWorkspace(browser,base){
   await admin.getByRole("button",{name:"Restore original"}).click();
   await publish.click();await admin.getByText("Theme published.",{exact:false}).waitFor();
   await admin.waitForFunction(()=>!document.documentElement.dataset.brandTheme);
-  const customer=await login(customerContext,await fixture(false));
+  const customerAccount=await fixture(false);
+  const customer=await login(customerContext,customerAccount);
+  await customer.locator(".nbh-hero h1").waitFor();
+  await customer.locator(".nbh-mobile-shop-nav").getByRole("link",{name:"Account",exact:true}).click();
+  await customer.locator(".naccount-profile").waitFor({timeout:30000});
+  await customer.getByRole("link",{name:/Continue shopping \/ Home/}).click();
+  await customer.waitForURL(u=>u.pathname==="/");
+  await customer.goto(base+"/account");
   await customer.getByRole("navigation",{name:"Quick account actions"}).waitFor();
   await customer.getByText("Checking approved account permissions…").waitFor({state:"detached"});
   assert.equal(await customer.getByRole("region",{name:"Administrator workspace"}).count(),0);
+  const checkoutContext=await browser.newContext();
+  try{await login(checkoutContext,customerAccount,"/account?next=%2Fcheckout%3Fcart%3D1","/checkout?cart=1");}finally{await checkoutContext.close()}
   await customer.goto(base+"/admin/appearance");await customer.getByRole("heading",{name:"Administrator access required"}).waitFor();
   await customer.goto(base+"/account/designs");
   await customer.getByRole("heading",{name:"Your first design starts here"}).waitFor();
