@@ -1,0 +1,5 @@
+import {requireAuth,apiData,apiFailed} from "@/modules/identity/server-auth";
+import {failOrder} from "@/modules/orders/order-contract";
+import {z} from "zod";
+export const dynamic="force-dynamic";
+export async function GET(request:Request){const auth=await requireAuth(request);if(auth instanceof Response)return auth;const p=new URL(request.url).searchParams,scope=p.get("scope"),branch=p.get("branch"),offset=Number(p.get("offset")??"0");if(!["admin","dealer"].includes(scope??"")||(branch!==null&&!z.string().uuid().safeParse(branch).success)||!Number.isSafeInteger(offset)||offset<0||offset>500000||offset%100!==0)return failOrder(400,"Invalid forecast filters.");const {data,error}=await auth.client.rpc("neerva_inventory_forecast",{p_scope:scope,p_branch:branch,p_offset:offset});if(error)return error.code==="42501"?failOrder(403,"Inventory planning permission required."):apiFailed();if(!Array.isArray(data))return apiFailed();return apiData({rows:data.slice(0,100),nextOffset:data.length>100?offset+100:null,windowDays:30});}
