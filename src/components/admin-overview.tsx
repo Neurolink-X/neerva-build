@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {createNeervaBrowserClient} from "@/modules/supabase/browser";
+import {operationsRequest} from "./operations-request";
 type Studio={product_code:string;access_mode:string;checkout_enabled:boolean;is_published:boolean;price_paise:number};
 type Snapshot={scopeRole:"admin"|"super_admin";counts:Record<string,number|null>;studio:Studio[]|null;paymentInfrastructureEnabled:boolean;updatedAt:string};
 const modules=[
@@ -23,12 +23,8 @@ export function AdminOverview(){
   async function load(){
    if(busy)return;busy=true;
    try{
-    const session=await createNeervaBrowserClient()?.auth.getSession();
-    const token=session?.data.session?.access_token;if(!token)throw Error("Sign in again to refresh operations.");
-    const response=await fetch("/api/admin/overview",{headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal});
-    const result=await response.json();
-    if(!response.ok)throw Error(typeof result.error==="string"?result.error:"Overview unavailable.");
-    if(!controller.signal.aborted){setSnapshot(result as Snapshot);setError("")}
+    const result=await operationsRequest<Snapshot>("/api/admin/overview");
+    if(!controller.signal.aborted){setSnapshot(result);setError("")}
    }catch(e){if(!controller.signal.aborted){setSnapshot(null);setError(e instanceof Error?e.message:"Overview unavailable.")}}
    finally{busy=false;if(!controller.signal.aborted)setLoading(false)}
   }
