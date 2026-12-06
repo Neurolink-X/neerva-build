@@ -704,6 +704,23 @@ async function main(){
    }
    if(v.w===390){
     // PWA is installable without storing private pages or fabricating offline orders.
+    for(const w of [320,360,390,768,1024,1440]){
+     await page.setViewportSize({width:w,height:900});
+     for(const route of ["/","/materials","/account"]){
+      await page.goto(base+route,{waitUntil:"domcontentloaded"});
+      const logo=page.locator("header .neerva-identity img").first();
+      await logo.waitFor({state:"visible"});
+      await logo.evaluate(el=>el.decode());
+      const rect=await logo.boundingBox();
+      assert.ok(rect&&rect.width>=80&&rect.x>=0&&rect.x+rect.width<=w+1,"Neerva logo fits "+route+" at "+w);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"responsive page "+route+" at "+w);
+     }
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+    for(const asset of ["neerva-symbol-v2.svg","neerva-primary-v2.svg","neerva-horizontal-v2.svg"]){
+     const result=await page.request.get(base+"/brand/"+asset);assert.equal(result.status(),200);assert.match(result.headers()["content-type"],/image\/svg\+xml/);assert.ok((await result.body()).length<8000,"small vector brand asset");
+    }
     const manifest=await page.request.get(base+"/manifest.webmanifest");
     assert.equal(manifest.status(),200,"manifest route");
     const appManifest=await manifest.json();
@@ -714,7 +731,7 @@ async function main(){
     assert.equal(appManifest.start_url,"/","native startup opens home directly");
     assert.equal(appManifest.scope,"/","PWA scope remains unchanged");
     assert.equal(appManifest.background_color,"#f5f4ef","startup paper surface");
-    assert.equal(appManifest.theme_color,"#263e33","native brand theme");
+    assert.equal(appManifest.theme_color,"#083B86","native brand theme");
     await page.goto(base+"/",{waitUntil:"load"});
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"),appManifest.theme_color,"native and web theme colors match");
     const surfaces=await page.evaluate(()=>({root:getComputedStyle(document.documentElement).backgroundColor,body:getComputedStyle(document.body).backgroundColor,home:getComputedStyle(document.querySelector(".nbh")).backgroundColor}));

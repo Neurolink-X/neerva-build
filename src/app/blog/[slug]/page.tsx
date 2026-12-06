@@ -1,3 +1,4 @@
+import {NeervaIdentity} from "@/components/neerva-identity";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {SiteFooter} from "@/components/site-chrome";
@@ -56,7 +57,7 @@ export default async function BlogArticlePage({ params, searchParams }: PageProp
     <main className="article-page" lang={isHindi?"hi":"en"}>
       <JsonLd article={article} />
       <header className="blog-header">
-        <Link className="brand" href="/"><span className="brand-mark">N</span><span>NEERVA <b>BUILD</b></span></Link>
+        <Link className="brand" href="/"><NeervaIdentity/></Link>
         <nav aria-label="Article navigation"><Link href="/">Home</Link><Link href="/blog">Blog & guides</Link><Link className="button button-dark button-small" href="/quotes">Request a quote</Link></nav>
       </header>
       <div className="article-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/blog">Knowledge Hub</Link><span>/</span><span>{isHindi ? (article.category==="Platform guide"?"प्लेटफ़ॉर्म गाइड":"खरीद गाइड") : article.category}</span></div>
