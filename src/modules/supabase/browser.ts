@@ -8,7 +8,7 @@ export function createNeervaBrowserClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return null;
-  singleton ??= createClient<NeervaDatabase>(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: typeof window!=="undefined"&&window.location.pathname==="/account/google/callback"?"pkce":"implicit" } });
+  singleton ??= createClient<NeervaDatabase>(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: typeof window==="undefined"||window.location.pathname!=="/account/google/callback" } });
   return singleton;
 }
 

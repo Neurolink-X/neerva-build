@@ -10,7 +10,7 @@ export function googleCallbackUrl(origin:string):string{
  return origin+googleCallbackPath;
 }
 export function parseGoogleIntent(raw:string|null,now=Date.now()):{next:string}|null{
- try{const data=JSON.parse(raw??"null");if(!data||typeof data.createdAt!=="number"||data.createdAt>now||now-data.createdAt>600000)return null;return {next:safeAccountReturn(data.next)};}catch{return null;}
+ try{const data=JSON.parse(raw??"null");if(!data||typeof data.createdAt!=="number"||!Number.isFinite(data.createdAt)||data.createdAt>now||now-data.createdAt>600000)return null;return {next:safeAccountReturn(data.next)};}catch{return null;}
 }
 export function googleDestination(next:unknown,roles:{admin:boolean;dealer:boolean}):string{
  const path=safeAccountReturn(next);

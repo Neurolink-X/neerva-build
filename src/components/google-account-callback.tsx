@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
-import {createNeervaBrowserClient} from "@/modules/supabase/browser";
+import {createNeervaGoogleClient} from "@/modules/supabase/browser";
 import {googleDestination,googleIntentKey,parseGoogleIntent} from "@/modules/identity/google-flow";
 let operation:Promise<string>|null=null;
 async function completeGoogle(){
@@ -9,10 +9,12 @@ async function completeGoogle(){
  const intent=parseGoogleIntent(sessionStorage.getItem(googleIntentKey));
  sessionStorage.removeItem(googleIntentKey);
  if(!intent||url.searchParams.has("error")||new URLSearchParams(url.hash.slice(1)).has("error")||!url.searchParams.get("code"))throw Error("Google sign-in was cancelled or expired. Start again from your account.");
- const client=createNeervaBrowserClient();
+ const client=createNeervaGoogleClient();
  if(!client)throw Error("Account service unavailable.");
- // The singleton's PKCE URL detector exchanges the code once during initialization.
- const {data,error}=await client.auth.getSession();
+ // Exchange this one-time code explicitly; an existing local session is not proof of OAuth success.
+ const code=url.searchParams.get("code");
+ window.history.replaceState(null,"","/account/google/callback");
+ const {data,error}=await client.auth.exchangeCodeForSession(code!);
  if(error||!data.session)throw Error("Google session could not be verified. Please sign in again.");
  const identity=await client.auth.getUser();
  if(identity.error||identity.data.user?.id!==data.session.user.id||!identity.data.user.email_confirmed_at||identity.data.user.is_anonymous)throw Error("A verified Google email is required.");

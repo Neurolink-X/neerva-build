@@ -159,7 +159,9 @@
     "src/app/api/order-cases/route.ts",
     "src/app/api/inventory-forecast/route.ts",
     "src/app/api/admin/overview/route.ts",
-    "supabase/migrations/20261204143400_route_incident_observability.sql"
+    "supabase/migrations/20261204143400_route_incident_observability.sql",
+    "src/app/account/google/callback/page.tsx",
+    "src/modules/identity/google-flow.test.ts"
   ],
   "protectedGitBlobs": {
     "src/app/api/orders/route.ts": "40b549fababc46f919ce6d6eeb82a81563806866",
@@ -175,7 +177,7 @@
     "src/modules/catalog/basket.ts": "75b0a4c5f986adc706544788000f11db2df28aef",
     "src/modules/studio/room.ts": "e4dcb232a494a8f99a748a78ba5c5538ac708bd6",
     "src/modules/studio/layout.ts": "e64ed14daa637ec52c0630dc44cedeada819ca57",
-    "src/modules/supabase/browser.ts": "5438ace8dbfa3fcdedb66845801d984125b2e846",
+    "src/modules/supabase/browser.ts": "0122c6f56cc2518bc27a2f3502b8a9eec6993ad3",
     "src/modules/supabase/database.ts": "a86d29c69211f12c735c9428cbc98843a43a4f59",
     "supabase/migrations/0001_platform_foundation.sql": "5b89fe75f95b8a01340a904d60eda321593de55f",
     "supabase/migrations/0002_incident_observability_and_tenant_constraints.sql": "62dcb528b22e688434bd76a091c2f1ce6593baed",
@@ -204,7 +206,10 @@
     "src/app/api/order-cases/route.ts": "28534c748f3e25889475150fc4463924defe0073",
     "src/app/api/inventory-forecast/route.ts": "ecceb6251b53169cf5f2fab91a3bb060152a2044",
     "src/components/platform-incident-monitor.tsx": "01028ccaf2b1aa7168935eb77e69083592b6fd4e",
-    "supabase/migrations/20261204143400_route_incident_observability.sql": "d32b6e8329c55ee8a8dc7f59a6f6bb46fe6e04ca"
+    "supabase/migrations/20261204143400_route_incident_observability.sql": "d32b6e8329c55ee8a8dc7f59a6f6bb46fe6e04ca",
+    "src/components/google-account-callback.tsx": "8cabd7dc2584a446c84668e8e1c664ba42fb9f7c",
+    "src/modules/identity/google-flow.ts": "2024f20993fe49b9ba6c62b1169734b391e52fb3",
+    "src/components/account-access.tsx": "83c1345cb7b20aef133cdc5fc3825230becb80d9"
   },
   "reviewedProtectedChanges20261124": [
     {
