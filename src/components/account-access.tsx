@@ -5,7 +5,8 @@ import {CustomerAccountHub} from "./customer-account-hub";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import {safeCheckoutReturn} from "@/modules/orders/checkout-return";
-import { createNeervaBrowserClient } from "@/modules/supabase/browser";
+import {googleCallbackUrl,googleIntentKey,safeAccountReturn} from "@/modules/identity/google-flow";
+import { createNeervaGoogleClient,createNeervaBrowserClient } from "@/modules/supabase/browser";
 
 const supabase = createNeervaBrowserClient();
 
@@ -54,6 +55,8 @@ export function AccountAccess({next,verificationFlow}:{next?:string;verification
   const [phone,setPhone]=useState(""),[otp,setOtp]=useState(""),[phoneChallengeSent,setPhoneChallengeSent]=useState(false);
   const phoneOtpEnabled=process.env.NEXT_PUBLIC_PHONE_OTP_ENABLED==="true";
   const [busy, setBusy] = useState(false);
+  const [googleBusy,setGoogleBusy]=useState(false);
+  const [googleConsent,setGoogleConsent]=useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => {
@@ -93,6 +96,18 @@ export function AccountAccess({next,verificationFlow}:{next?:string;verification
     return () => { active = false; };
   }, [user,roleRetry]);
 
+  async function startGoogle(){
+    if(submissionLock.current||busy||!googleConsent)return;
+    submissionLock.current=true;setBusy(true);setGoogleBusy(true);setMessage(null);
+    try{
+      const client=createNeervaGoogleClient();if(!client)throw Error("Account service unavailable.");
+      const redirectTo=googleCallbackUrl(window.location.origin);
+      sessionStorage.setItem(googleIntentKey,JSON.stringify({createdAt:Date.now(),next:safeAccountReturn(next)}));
+      const {data,error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:true,queryParams:{prompt:"select_account"}}});
+      if(error||!data.url)throw Error("Google sign-in is currently unavailable.");
+      window.location.assign(data.url);
+    }catch{try{sessionStorage.removeItem(googleIntentKey)}catch{/* unavailable browser storage */}setMessage({kind:"error",text:"Google sign-in is unavailable or could not start. Use email sign-in or try again on the official Neerva website."});submissionLock.current=false;setBusy(false);setGoogleBusy(false);}
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || submissionLock.current || (mode==="signup"&&Date.now()<cooldownUntil)) return;
@@ -194,6 +209,7 @@ export function AccountAccess({next,verificationFlow}:{next?:string;verification
     {!supabase ? <><span className="eyebrow">ACCOUNT SETUP</span><h2>Sign-in will open here.</h2><p>Customer and dealer accounts use NEERVA BUILD’s separate Supabase project. The account service is not configured yet, so no password field is shown and no credentials are collected.</p><div className="account-service-state"><span aria-hidden="true">○</span><span><strong>Waiting for backend setup</strong><small>Separate auth URL and public key are missing.</small></span></div></> : recovery && user ? <><h2>Set a new password.</h2><form className="account-auth-form" onSubmit={updatePassword}><label>New password<input name="newPassword" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></label><label>Confirm password<input name="confirmPassword" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></label><button className="button button-dark" disabled={busy}>Update password</button></form>{message&&<p role={message.kind==="error"?"alert":"status"} className={`account-feedback ${message.kind}`}>{message.text}</p>}</> : user ? <CustomerAccountHub key={user.id} user={user} admin={admin} owner={owner} dealer={dealer} roleStatus={roleStatus} onRetryRoles={()=>{setRoleData(null);setRoleRetry(v=>v+1)}} checkoutReturn={checkoutReturn} onSignOut={async()=>{const {error}=await supabase.auth.signOut();if(error)throw error;}}/> : <>
       <div className="account-mode-switch"><button type="button" className={mode === "signin" ? "active" : ""} onClick={() => { setMode("signin"); setMessage(null); }}>Sign in</button><button type="button" className={mode === "signup" ? "active" : ""} onClick={() => { setMode("signup"); setMessage(null); }}>Create account</button></div>
       <h2>{mode === "signin" ? "Welcome back." : "Create your customer account."}</h2><p>{mode === "signin" ? "Manage your project and material requests." : "Review your material quotations and track orders from one account."}</p>
+      <div className="neerva-google-access"><label className="neerva-account-consent"><input type="checkbox" checked={googleConsent} onChange={e=>setGoogleConsent(e.target.checked)} disabled={busy}/><span>I agree to the <Link href="/privacy">privacy notice</Link> when continuing with Google, including creating an account if I am new.</span></label><button type="button" className="neerva-google-button" disabled={busy||!googleConsent} onClick={startGoogle}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5a12.5 12.5 0 0 1-18.6-6.6H5.5v5.1A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.3 27.8a12 12 0 0 1 0-7.6v-5.1H5.5a20 20 0 0 0 0 17.8l6.8-5.1Z"/><path fill="#EA4335" d="M24 11.8c3 0 5.6 1 7.7 3l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.5 15.1l6.8 5.1A12 12 0 0 1 24 11.8Z"/></svg>{googleBusy?"Connecting to Google…":"Continue with Google"}</button><div className="neerva-auth-divider"><span>or continue with email</span></div></div>
       <form className="account-auth-form" onSubmit={submit}>{mode === "signup" && <label>Your name<input name="displayName" required minLength={2} maxLength={100} autoComplete="name" /></label>}<label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label><label>Password<input name="password" type="password" required minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} /></label>{mode==="signup"&&<label className="neerva-account-consent"><input type="checkbox" name="privacyAccepted" value="yes" required/> <span>I agree to the <Link href="/privacy">privacy notice</Link> for creating an account.</span></label>}<button className="button button-dark" disabled={busy||(mode==="signup"&&secondsLeft>0)}>{busy ? "Please wait…" : mode === "signin" ? "Sign in securely →" : secondsLeft>0 ? `Request cooldown: ${secondsLeft}s` : "Create customer account →"}</button></form>
       {message && <div className={`account-feedback ${message.kind}`} role={message.kind === "error" ? "alert" : "status"}><p>{message.text}</p>{message.kind==="error"&&<Link href="/support">Contact Neerva support →</Link>}</div>}
       <form className="account-auth-form" onSubmit={sendMagicLink} style={{marginTop:23}}>
