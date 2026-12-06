@@ -1,3 +1,4 @@
+import {NeervaIdentity} from "@/components/neerva-identity";
 import Link from "@/components/intent-link";
 import {InstallLink,FooterAppAccess} from "@/components/pwa-install";
 import {MobileNavigation} from "@/components/mobile-navigation";
@@ -6,7 +7,7 @@ import {footerGroups,footerPolicies} from "@/modules/navigation/footer-links";
 
 export function SiteHeader(){
  return <><div className="topline" aria-label="Delivery disclaimer"><span>Made for India’s builders</span><span>Confirm delivery availability with your quotation</span></div>
- <header className="site-header"><Link className="brand" href="/" aria-label="NEERVA BUILD home"><span className="brand-mark">N</span><span>NEERVA <b>BUILD</b></span></Link>
+ <header className="site-header"><Link className="brand" href="/" aria-label="NEERVA BUILD home"><NeervaIdentity/></Link>
   <nav className="desktop-nav" aria-label="Main navigation"><Link href="/materials">Materials</Link><Link href="/brands">Brands</Link><Link href="/design-studio">Plan my home</Link><Link href="/quotes" prefetch={false}>Get a quote</Link><Link href="/blog">Blog & guides</Link></nav>
   <MobileNavigation className="site-mobile-menu"><Link href="/materials">Materials</Link><Link href="/brands">Brands</Link><Link href="/design-studio">Plan my home</Link><Link href="/quotes" prefetch={false}>Prepare quote</Link><InstallLink recoveryLabel="App help">Install app</InstallLink><Link href="/account" prefetch={false}>Account</Link><Link href="/checkout?cart=1" prefetch={false}>Cart</Link><Link href="/basket?view=planner" prefetch={false}>Project material planner</Link><Link href="/my-project">My Project</Link><Link href="/account/orders" prefetch={false}>My Orders</Link><Link href="/build-iq">Academy</Link><Link href="/blog">Blog & guides</Link></MobileNavigation>
   <div className="header-utility"><ShopCartLink/><Link className="button button-dark button-small header-quote" href="/quotes" prefetch={false}>Prepare quote →</Link></div></header></>;
@@ -17,7 +18,7 @@ export function SiteFooter({language="en"}:{language?:"en"|"hi"}={}){
   <div className="unified-footer-inner">
    <div className="unified-footer-intro">
     <div className="unified-footer-identity">
-     <Link className="brand brand-footer" href="/" aria-label="NEERVA BUILD home"><span className="brand-mark" aria-hidden="true">N</span><span>NEERVA <b>BUILD</b></span></Link>
+     <Link className="brand brand-footer" href="/" aria-label="NEERVA BUILD home"><NeervaIdentity/></Link>
      <h2>{hi?"अपने सपनों का घर बनाएं।":"Build with clarity."}</h2>
      <p>{hi?"सामग्री समझें, घर की योजना बनाएं और सही जानकारी के साथ खरीदारी करें।":"Compare materials, plan your home and make informed construction decisions."}</p>
     </div>

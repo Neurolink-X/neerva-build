@@ -12,6 +12,7 @@ import "./site-footer.css";
 import "./mobile-navigation.css";
 import "./navigation-feedback.css";
 import "./brand-theme.css";
+import "./neerva-identity.css";
 import {BrandThemeSync} from "@/components/brand-theme-sync";
 import {PlatformIncidentMonitor} from "@/components/platform-incident-monitor";
 import {InstallExperience} from "@/components/install-experience";

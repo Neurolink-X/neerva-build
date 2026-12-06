@@ -1,4 +1,5 @@
 "use client";
+import {NeervaIdentity} from "@/components/neerva-identity";
 
 import {useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from "react";
 import Image from "next/image";
@@ -127,7 +128,7 @@ export function PremiumHome({categoryCartActions}:{categoryCartActions?:Record<s
  return <main className="nbh" id="top">
   <div className="nbh-ribbon"><span>{lang==="hi"?"हर घर मजबूत · विकसित भारत का सपना":"ONE DREAM. MANY HOMES. STRONGER INDIA."}</span><span>{lang==="hi"?"देशभर के बिल्डर्स के लिए":"Made for India’s builders"}</span></div>
   <header className="nbh-header">
-   <Link className="nbh-logo" href="/" aria-label="NEERVA BUILD home"><span className="nbh-logomark">N</span><span>NEERVA <i>BUILD</i></span></Link>
+   <Link className="nbh-logo" href="/" aria-label="NEERVA BUILD home"><NeervaIdentity/></Link>
    <nav className="nbh-nav" aria-label="Primary navigation"><Link href="/materials">{t.navMaterials}</Link><Link href="/brands">{lang==="hi"?"ब्रांड":"Brands"}</Link><Link href="/design-studio">{t.navDesign}</Link><Link href="/quotes">{t.navQuote}</Link><Link href="/blog">{t.navGuides}</Link></nav><MobileNavigation className="nbh-mobile-menu" language={lang}><Link href="/materials">{t.navMaterials}</Link><Link href="/design-studio">{t.navDesign}</Link><Link href="/quotes">{t.navQuote}</Link><Link href="/brands">{lang==="hi"?"ब्रांड":"Brands"}</Link><InstallLink recoveryLabel={lang==="hi"?"ऐप सहायता":"App help"}>{lang==="hi"?"ऐप इंस्टॉल करें":"Install app"}</InstallLink><Link href="/account">{lang==="hi"?"खाता":"Account"}</Link><Link href="/checkout?cart=1">{lang==="hi"?"कार्ट":"Cart"}</Link><Link href="/my-project">{lang==="hi"?"मेरा प्रोजेक्ट":"My Project"}</Link><Link href="/account/orders" prefetch={false}>{lang==="hi"?"मेरे ऑर्डर":"My Orders"}</Link><Link href="/build-iq">{lang==="hi"?"अकादमी":"Academy"}</Link><Link href="/blog">{t.navGuides}</Link></MobileNavigation>
    <div className="nbh-header-actions">
     <Link className="nbh-icon-link" href="/account" aria-label={lang==="hi"?"अकाउंट":"Account"}><Icon name="user"/></Link>

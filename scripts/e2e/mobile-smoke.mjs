@@ -1,3 +1,4 @@
+import {verifyNeervaIdentity} from "./brand-identity-regression.mjs";
 /* Minimal mobile browser gate: no external telemetry, no credentials, no fake metrics. */
 import {chromium} from "playwright";
 import AxeBuilder from "@axe-core/playwright";
@@ -704,6 +705,7 @@ async function main(){
    }
    if(v.w===390){
     // PWA is installable without storing private pages or fabricating offline orders.
+    await verifyNeervaIdentity(page,base);
     const manifest=await page.request.get(base+"/manifest.webmanifest");
     assert.equal(manifest.status(),200,"manifest route");
     const appManifest=await manifest.json();
@@ -714,7 +716,7 @@ async function main(){
     assert.equal(appManifest.start_url,"/","native startup opens home directly");
     assert.equal(appManifest.scope,"/","PWA scope remains unchanged");
     assert.equal(appManifest.background_color,"#f5f4ef","startup paper surface");
-    assert.equal(appManifest.theme_color,"#263e33","native brand theme");
+    assert.equal(appManifest.theme_color,"#083B86","native brand theme");
     await page.goto(base+"/",{waitUntil:"load"});
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"),appManifest.theme_color,"native and web theme colors match");
     const surfaces=await page.evaluate(()=>({root:getComputedStyle(document.documentElement).backgroundColor,body:getComputedStyle(document.body).backgroundColor,home:getComputedStyle(document.querySelector(".nbh")).backgroundColor}));

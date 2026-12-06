@@ -1,3 +1,4 @@
+import {NeervaIdentity} from "@/components/neerva-identity";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -16,7 +17,7 @@ export default function BlogIndexPage() {
   return (
     <main className="blog-page">
       <header className="blog-header">
-        <Link className="brand" href="/"><span className="brand-mark">N</span><span>NEERVA <b>BUILD</b></span></Link>
+        <Link className="brand" href="/"><NeervaIdentity/></Link>
         <nav aria-label="Blog navigation"><Link href="/">Home</Link><Link href="/blog" aria-current="page">Blog & guides</Link><Link className="button button-dark button-small" href="/quotes">Request a quote</Link></nav>
       </header>
       <section className="blog-hero">
