@@ -34,7 +34,7 @@ export function CustomerAccountHub({user,admin,owner,dealer,roleStatus,onRetryRo
   if(!client||lock.current||!localeReady)return;lock.current=true;setBusy(true);setLocaleNotice("");
   try{const auth=await client.auth.getUser();if(auth.error||auth.data.user?.id!==user.id)throw Error("Session changed");const r=await client.from("profiles").update({preferred_locale:value}).eq("id",user.id).select("preferred_locale").single();if(r.error||r.data?.preferred_locale!==value)throw Error("Not saved");setLocale(value);try{localStorage.setItem("neerva-home-lang",value)}catch{/* cloud preference remains authoritative */}setLocaleNotice(value==="hi"?"भाषा की पसंद सहेज ली गई।":"Language preference saved.");}catch{setLocaleNotice("Preference could not be saved. Please retry.");}finally{lock.current=false;setBusy(false)}
  }
- const name=typeof user.user_metadata.display_name==="string"&&user.user_metadata.display_name.trim()?user.user_metadata.display_name.trim().slice(0,100):"Your profile";
+ const name=([user.user_metadata.display_name,user.user_metadata.full_name,user.user_metadata.name].find((v:unknown):v is string=>typeof v==="string"&&Boolean(v.trim()))??"Your profile").trim().slice(0,100);
  const initials=name==="Your profile"?"":name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]??"").join("").toUpperCase();
  async function saveProfile(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!client||lock.current)return;
