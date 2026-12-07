@@ -7,3 +7,8 @@
 footer .neerva-identity{padding:7px 10px;background:#fff;border-radius:8px;width:170px}
 @media(max-width:900px){.site-header .neerva-identity,.nbh-header .neerva-identity,.blog-header .neerva-identity{width:clamp(105px,28vw,145px)}}
 @media(max-width:390px){.nbh-header .neerva-identity,.site-header .neerva-identity,.blog-header .neerva-identity{width:clamp(89px,27vw,108px)}}
+
+.neerva-startup{display:flex;min-height:80vh;min-height:80svh;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#f5f4ef;color:#083B86}
+.neerva-startup .neerva-identity{width:min(180px,60vw)}
+.neerva-startup p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.neerva-startup>span:last-child{font-size:13px;color:#526459}
