@@ -8,10 +8,9 @@ export default function manifest():MetadataRoute.Manifest{
   background_color:launchBrand.background,theme_color:launchBrand.theme,
   lang:"en-IN",
   icons:[
-   {src:"/pwa-icon?v=3",sizes:"192x192",type:"image/png",purpose:"any"},
-   {src:"/icon?v=3",sizes:"512x512",type:"image/png",purpose:"any"},
-   {src:"/pwa-maskable-v3",sizes:"512x512",type:"image/png",purpose:"maskable"},
-   {src:"/apple-icon?v=3",sizes:"180x180",type:"image/png",purpose:"any"}
+   {src:`/pwa-icon?v=${launchBrand.iconVersion}`,sizes:"192x192",type:"image/png",purpose:"any"},
+   {src:`/pwa-icon/large?v=${launchBrand.iconVersion}`,sizes:"512x512",type:"image/png",purpose:"any"},
+   {src:`/pwa-maskable-v3?v=${launchBrand.iconVersion}`,sizes:"512x512",type:"image/png",purpose:"maskable"}
   ]
  };
 }
