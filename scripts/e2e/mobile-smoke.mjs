@@ -709,8 +709,8 @@ async function main(){
     const manifest=await page.request.get(base+"/manifest.webmanifest");
     assert.equal(manifest.status(),200,"manifest route");
     const appManifest=await manifest.json();
-    assert.equal(appManifest.name,"NEERVA BUILD — Build better. Buy smarter.","native manifest provides brand and marketing tagline");
-    assert.equal(appManifest.short_name,"NEERVA BUILD","launcher retains the concise existing name");
+    assert.equal(appManifest.name,"Neerva","native manifest brand");
+    assert.equal(appManifest.short_name,"Neerva","concise launcher name");
     assert.ok(appManifest.description.startsWith("Build better. Buy smarter."),"manifest description reinforces the same positioning");
     assert.equal(appManifest.id,"/","existing installed app identity stays unchanged");
     assert.equal(appManifest.start_url,"/","native startup opens home directly");

@@ -1,5 +1,6 @@
 import {canonicalPublicOrigin} from "@/modules/seo/site-origin";
 import {launchBrand} from "@/modules/pwa/launch-brand";
+import {startupImages} from "@/modules/pwa/startup-images";
 import type { Metadata, Viewport } from "next";
 import {Suspense} from "react";
 import Script from "next/script";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   title: { default: "NEERVA BUILD — Construction Materials & Home Planning", template: "%s | NEERVA BUILD" },
   description: "Plan your dream home and explore Indian construction materials with NEERVA BUILD. Compare specifications and prepare honest quote drafts; real dealer supply is confirmed locally.",
   applicationName: launchBrand.name,
-  appleWebApp: { capable: true, title: launchBrand.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: launchBrand.name, statusBarStyle: "default", startupImage: startupImages.map(({url,media})=>({url,media})) },
   manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
